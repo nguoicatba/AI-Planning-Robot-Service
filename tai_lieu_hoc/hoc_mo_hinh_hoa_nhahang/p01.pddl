@@ -1,0 +1,7 @@
+(define (problem mang-pho-ra-ban-1)
+  (:domain robot-nha-hang)
+  (:objects robot1 - robot  bep loi-di khu-a - cho  pho - mon  ban1 - ban)
+  (:init (o robot1 loi-di) (tay-trong robot1)
+         (noi bep loi-di) (noi loi-di bep) (noi loi-di khu-a) (noi khu-a loi-di)
+         (mon-o pho bep) (ban-tai ban1 khu-a) (mon-cua pho ban1))
+  (:goal (da-phuc-vu pho)))

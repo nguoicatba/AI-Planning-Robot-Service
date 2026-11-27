@@ -1,0 +1,23 @@
+(define (problem nha-hang-k3-b2-m3-s3)
+  (:domain robot-nha-hang)
+  (:objects robot1 - robot
+            bep kv1 kv2 kv3 - cho
+            mon1 mon2 mon3 - mon
+            ban1 ban2 - ban)
+  (:init (o robot1 bep)
+         (tay-trong robot1)
+         (noi bep kv1)
+         (noi kv1 bep)
+         (noi kv1 kv2)
+         (noi kv2 kv1)
+         (noi kv2 kv3)
+         (noi kv3 kv2)
+         (ban-tai ban1 kv1)
+         (ban-tai ban2 kv3)
+         (mon-o mon1 bep)
+         (mon-cua mon1 ban1)
+         (mon-o mon2 bep)
+         (mon-cua mon2 ban2)
+         (mon-o mon3 bep)
+         (mon-cua mon3 ban2))
+  (:goal (and (da-phuc-vu mon1) (da-phuc-vu mon2) (da-phuc-vu mon3))))
