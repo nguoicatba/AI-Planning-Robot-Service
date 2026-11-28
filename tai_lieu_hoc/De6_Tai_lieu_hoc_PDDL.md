@@ -4,17 +4,17 @@ Nov 24, 2026 · @kin
 
 ## Giới thiệu và cách dùng tài liệu
 
-Đề 6 yêu cầu mô hình hóa một miền bằng PDDL, **tự cài** ít nhất một thuật toán tìm kiếm, so với Fast Downward/Metric-FF trên ≥ 10 bài toán, rồi phân tích lỗi và giải trình vì sao dùng PDDL. Tài liệu này dẫn bạn từ con số 0 tới mức giải thích được từng dòng code trong repo `btl` và trả lời được hội đồng.
+Đề 6 yêu cầu mô hình hóa một miền bằng PDDL, **tự cài** ít nhất một thuật toán tìm kiếm, so với Fast Downward/Metric-FF trên ≥ 10 bài toán, rồi phân tích lỗi và giải trình vì sao dùng PDDL. Nhóm chọn miền **robot phục vụ trong nhà hàng** (domain `robot-nha-hang`), còn Rovers (IPC 2023) và Barman (IPC 2011) chỉ là benchmark chuẩn để kiểm chứng bộ giải. Tài liệu này dẫn bạn từ con số 0 tới mức giải thích được từng dòng code trong repo `btl` và trả lời được hội đồng.
 
 **Yêu cầu của đề, đối chiếu với repo:**
 
 | Yêu cầu | Trong repo `btl` | Phần học |
 | --- | --- | --- |
-| Domain ≥ 8 hành động có pre/effect | `domain/domain.pddl` (10 hành động) | Phần 2 |
-| ≥ 10 problem tăng dần | `problems/p01..p15`, `u01` | Phần 2, 6 |
+| Domain ≥ 8 hành động có pre/effect | `nhahang/domain.pddl` (10 hành động) | Phần 2 |
+| ≥ 10 problem tăng dần | `nhahang/problems/p01..p10` (sinh bởi `nhahang/gen_problem.py`) | Phần 2, 6 |
 | Tự cài thuật toán tìm kiếm | `planner/search.py`, `planner/heuristics.py` | Phần 3, 4, 5 |
 | So với Fast Downward / Metric-FF | `eval/runner.py` | Phần 6 |
-| Phân tích lỗi, so sánh phương pháp | `eval/report.py`, README | Phần 8 |
+| Phân tích lỗi, so sánh phương pháp | `eval/report.py`, `eval/model_error_experiment.py`, `nhahang/README.md` | Phần 8 |
 
 ## Lộ trình học từ đầu đến cuối: kiến thức và tài liệu đi kèm
 
@@ -23,14 +23,14 @@ Học theo đúng thứ tự 10 bước dưới đây, khoảng 35–45 giờ. M
 | Bước | Kiến thức cần học | Tài liệu đi kèm | Thực hành | Đạt khi |
 | --- | --- | --- | --- | --- |
 | 0. Nền tảng (3 giờ) | Python cơ bản, đồ thị, hàng đợi, heap, `dict`/`set`, phép toán bit | Bắt buộc: \[1\] Ch. 3, mục 3.1–3.4 (bài toán tìm kiếm, BFS). Tham khảo: tài liệu Python về `heapq`, `collections.deque` | Viết BFS tìm đường trên lưới 5×5 có tường | Giải thích được open list, closed list, vì sao BFS tìm đường ngắn nhất |
-| 1. Mô hình lập kế hoạch cổ điển (3 giờ) | Không gian trạng thái, STRIPS (pre/add/del), giả định thế giới đóng, độ khó PSPACE | Bắt buộc: \[1\] Ch. 11, mục 11.1; Phần 1 của tài liệu này. Nên đọc: \[2\] Ch. 2. Tham khảo: \[4\], \[16\] | Tự kiểm tra cuối Phần 1 (viết pre/add/del cho `pick-up`) | Viết tay được trạng thái trước/sau một hành động |
-| 2. PDDL (5 giờ) | Domain/problem, types, predicates, action, tĩnh/động, mẹo mô hình hóa | Bắt buộc: \[15\] mục Guide và Reference → PDDL 1.2; Phần 2. Nên đọc: hướng dẫn "Writing Planning Domains and Problems in PDDL" ([link](https://users.cecs.anu.edu.au/~patrik/pddlman/writing.html)). Tham khảo: \[5\], \[14\] | Đọc hết `domain/domain.pddl`; giải p01 trên editor.planning.domains; thêm action `return-to-dock` | Tự viết được 1 action mới chạy đúng |
-| 3. Grounding (3 giờ) | Thay biến bằng object, cắt tỉa bằng predicate tĩnh, relaxed reachability, trạng thái bitmask | Bắt buộc: Phần 3; code `planner/grounding.py`. Nên đọc: \[10\] phần về bộ translator | Chạy `plan.py` trên p01 và p10, so `n_facts`, `n_actions` | Giải thích được vì sao `connected` không nằm trong bitmask |
-| 4. Thuật toán tìm kiếm (5 giờ) | BFS, A\*, Weighted A\*, GBFS; admissible, consistent; chứng minh A\* tối ưu | Bắt buộc: \[1\] Ch. 3, mục 3.5–3.6; Phần 4; code `planner/search.py`. Tham khảo: \[6\], \[7\] | Chạy BFS và A\* + h\_max trên p04, so số nút | Chứng minh lại được mục 4.3 không nhìn tài liệu |
-| 5. Heuristic (8 giờ, quan trọng nhất) | Delete relaxation, h\_max, h\_add, h\_FF, heuristic miền, đánh đổi thông tin / chi phí | Bắt buộc: \[1\] Ch. 11, mục 11.3; Phần 5; \[8\] (h\_max, h\_add); \[9\] phần heuristic relaxed plan. Nên đọc: \[3\] Ch. 2. Tham khảo: \[11\], \[12\] | Tính tay h\_max, h\_add, h\_FF cho p01 (mục 5.4), rồi bài tự kiểm tra cuối Phần 5 | Giải thích được vì sao h\_add không admissible và vì sao h(p01) = 4 < 6 |
-| 6. Planner thực tế và kiểm chứng (3 giờ) | Fast Downward (translate → search), LAMA, LM-cut, VAL | Bắt buộc: Phần 6; \[17\] trang hướng dẫn chạy. Nên đọc: \[10\] phần tổng quan, \[12\] phần tổng quan. Tham khảo: \[11\], \[13\] | Chạy Fast Downward bằng Docker trên p05 với `lama-first` và `astar(lmcut())` | Giải thích được khác biệt giữa hai cấu hình |
-| 7. Đọc code và chạy thực nghiệm (5 giờ) | Luồng dữ liệu planner, runner có timeout, chỉ số đánh giá | Bắt buộc: Phần 7; README repo `btl` | `run_all.bat`, đọc `results/report/report.md` | Mở bất kỳ file nào trong `planner/` và giải thích được hàm chính |
-| 8. Phân tích lỗi và viết báo cáo (5 giờ) | Ba nhóm nguyên nhân thất bại, so sánh PDDL với code Python, viết theo mẫu IEEE | Bắt buộc: Phần 8; mục Tài liệu tham khảo. Cần tìm thêm: 3–5 bài Q1/Q2 2023–2026 | Viết 3 đoạn phân tích lỗi theo mẫu mục 8.2 từ kết quả thật | Mỗi đoạn có đủ hiện tượng, nguyên nhân, bằng chứng, hướng sửa |
+| 1. Mô hình lập kế hoạch cổ điển (3 giờ) | Không gian trạng thái, STRIPS (pre/add/del), giả định thế giới đóng, độ khó PSPACE | Bắt buộc: \[1\] Ch. 11, mục 11.1; Phần 1 của tài liệu này. Nên đọc: \[2\] Ch. 2. Tham khảo: \[4\], \[16\] | Tự kiểm tra cuối Phần 1 (viết pre/add/del cho `lay-mon`) | Viết tay được trạng thái trước/sau một hành động |
+| 2. PDDL (5 giờ) | Domain/problem, types, predicates, action, tĩnh/động, mẹo mô hình hóa | Bắt buộc: \[15\] mục Guide và Reference → PDDL 1.2; Phần 2. Nên đọc: hướng dẫn "Writing Planning Domains and Problems in PDDL" ([link](https://users.cecs.anu.edu.au/~patrik/pddlman/writing.html)). Tham khảo: \[5\], \[14\] | Đọc hết `nhahang/domain.pddl`; giải p01 trên editor.planning.domains; làm bài ở thư mục `hoc_mo_hinh_hoa_nhahang`; thêm goal robot về trạm sạc | Tự viết được 1 action mới chạy đúng |
+| 3. Grounding (3 giờ) | Thay biến bằng object, cắt tỉa bằng predicate tĩnh, relaxed reachability, trạng thái bitmask | Bắt buộc: Phần 3; code `planner/grounding.py`. Nên đọc: \[10\] phần về bộ translator | Chạy `plan.py` trên p01 và p10, so `n_facts`, `n_actions` (38/226 so với 232/1 408) | Giải thích được vì sao `noi` không nằm trong bitmask |
+| 4. Thuật toán tìm kiếm (5 giờ) | BFS, A\*, Weighted A\*, GBFS; admissible, consistent; chứng minh A\* tối ưu | Bắt buộc: \[1\] Ch. 3, mục 3.5–3.6; Phần 4; code `planner/search.py`. Tham khảo: \[6\], \[7\] | Chạy BFS và A\* + h\_max trên p04, so số nút (49 197 so với 16 125) | Chứng minh lại được mục 4.3 không nhìn tài liệu |
+| 5. Heuristic (8 giờ, quan trọng nhất) | Delete relaxation, h\_max, h\_add, h\_FF, heuristic miền, đánh đổi thông tin / chi phí | Bắt buộc: \[1\] Ch. 11, mục 11.3; Phần 5; \[8\] (h\_max, h\_add); \[9\] phần heuristic relaxed plan. Nên đọc: \[3\] Ch. 2. Tham khảo: \[11\], \[12\] | Tính tay h\_max, h\_add, h\_FF cho p01 (mục 5.4), rồi bài tự kiểm tra cuối Phần 5 | Giải thích được vì sao h\_add không admissible và vì sao h\_max(p01) = 7 < 10 |
+| 6. Planner thực tế và kiểm chứng (3 giờ) | Fast Downward (translate → search), LAMA, LM-cut, VAL | Bắt buộc: Phần 6; \[17\] trang hướng dẫn chạy. Nên đọc: \[10\] phần tổng quan, \[12\] phần tổng quan. Tham khảo: \[11\], \[13\] | Chạy Fast Downward (`pip install up-fast-downward` hoặc Docker) trên p05 với `lama-first` và `astar(lmcut())` | Giải thích được khác biệt giữa hai cấu hình |
+| 7. Đọc code và chạy thực nghiệm (5 giờ) | Luồng dữ liệu planner, runner có timeout, chỉ số đánh giá | Bắt buộc: Phần 7; README repo `btl` | `run_all.bat`, đọc `results/report_nhahang/report.md` | Mở bất kỳ file nào trong `planner/` và giải thích được hàm chính |
+| 8. Phân tích lỗi và viết báo cáo (5 giờ) | Ba nhóm nguyên nhân thất bại, so sánh PDDL với code Python, thí nghiệm lỗi mô hình N1–N4, viết báo cáo theo mẫu docx của lớp | Bắt buộc: Phần 8; mục Tài liệu tham khảo. Cần tìm thêm: 3–5 bài Q1/Q2 2023–2026 | Viết 3 đoạn phân tích lỗi theo mẫu mục 8.2 từ kết quả thật | Mỗi đoạn có đủ hiện tượng, nguyên nhân, bằng chứng, hướng sửa |
 | 9. Ôn bảo vệ (3 giờ) | Toàn bộ | Phần 9 | Trả lời 12 câu, làm bài tập cuối | Trả lời được cả 12 câu không nhìn tài liệu |
 
 **Cách đọc mức độ:** *bắt buộc* là phải đọc để làm được bài; *nên đọc* để hiểu sâu và trích dẫn trong báo cáo; *tham khảo* là bài gốc, chỉ cần biết nội dung chính để trích.
@@ -65,10 +65,10 @@ STRIPS \[4\] mô tả trạng thái bằng **tập các mệnh đề (atom) đan
 a \in A(s) \iff \mathit{pre}(a) \subseteq s, \qquad f(a,s) = \big(s \setminus \mathit{del}(a)\big) \cup \mathit{add}(a)
 ```
 
-Ví dụ trong miền của nhóm, robot `r0` ở phòng `f1r0`, pin mức `b6`, đi sang `f1r1`:
+Ví dụ trong miền của nhóm, `robot1` ở `bep`, pin mức `l20`, đi sang `kv1`:
 
-- `pre` = {`at r0 f1r0`, `connected f1r0 f1r1`, `open f1r0 f1r1`, `battery r0 b6`, `next b5 b6`}
-- `del` = {`at r0 f1r0`, `battery r0 b6`}; `add` = {`at r0 f1r1`, `battery r0 b5`}
+- `pre` = {`o robot1 bep`, `noi bep kv1`, `pin robot1 l20`, `giam l20 l19`}
+- `del` = {`o robot1 bep`, `pin robot1 l20`}; `add` = {`o robot1 kv1`, `pin robot1 l19`}
 
 **Giả định thế giới đóng:** atom không có trong `s` thì sai. Vì vậy trạng thái chỉ cần lưu các atom đúng.
 
@@ -76,9 +76,9 @@ Ví dụ trong miền của nhóm, robot `r0` ở phòng `f1r0`, pin mức `b6`,
 
 Với `n` atom, số trạng thái có thể tới `2^n`. Bylander chứng minh quyết định có tồn tại kế hoạch STRIPS mệnh đề hay không là **PSPACE-đầy đủ** \[16\]. Vì thế không có thuật toán nhanh cho mọi bài; cách thực tế là **tìm kiếm có heuristic** \[8\], \[9\], nội dung Phần 4–5.
 
-Ước lượng trên bài p10 của nhóm: 18 phòng × 12 mức pin cho mỗi robot, nhân với trạng thái 5 cửa (mở/đóng/khóa), vị trí 4 món đồ (ở phòng nào, đang được cầm, đã giao) và 3 phòng bẩn/sạch. Tích này lên tới hàng tỷ tổ hợp, dù phần lớn không đạt tới được. Đây là lý do BFS hết giờ từ khoảng p06–p08.
+Ước lượng trên bài p10 của nhóm: 232 atom động, nên số trạng thái có thể tới 2²³² — dĩ nhiên chỉ một phần cực nhỏ đạt tới được, nhưng vẫn quá lớn: 2 robot × 11 chỗ × 17 mức pin, 12 món mỗi món có 4 giai đoạn (chưa gọi, đã gọi, trên khay, đã phục vụ), 6 bàn bẩn/đã dọn/sạch, 6 bàn trống/có khách. Đây là lý do BFS dừng từ p07.
 
-**Tự kiểm tra:** viết `pre`, `add`, `del` cho hành động `pick-up r0 i0 f1r2`. Trạng thái sau đó khác trước ở những atom nào?
+**Tự kiểm tra:** viết `pre`, `add`, `del` cho hành động `lay-mon robot1 mon-khach1-1 ngan1-1 bep`. Trạng thái sau đó khác trước ở những atom nào?
 
 ## Phần 2. PDDL từ cơ bản tới domain của nhóm
 
@@ -88,78 +88,82 @@ PDDL là ngôn ngữ chuẩn để viết bài toán STRIPS (và mở rộng) d�
 
 | File | Chứa | Trong repo |
 | --- | --- | --- |
-| Domain | `:types`, `:predicates`, các `:action` (lược đồ có biến `?x`) | `domain/domain.pddl` |
-| Problem | `:objects`, `:init` (trạng thái đầu), `:goal` | `problems/p01.pddl` … |
+| Domain | `:types`, `:predicates`, các `:action` (lược đồ có biến `?x`) | `nhahang/domain.pddl` |
+| Problem | `:objects`, `:init` (trạng thái đầu), `:goal` | `nhahang/problems/p01.pddl` … |
 
 Một domain dùng cho nhiều problem: đây là ý "tách tri thức miền khỏi dữ liệu bài toán".
 
 ### 2.2 Đọc một action
 
 ```lisp
-(:action move
-  :parameters (?r - robot ?from ?to - room ?bh ?bl - level)
-  :precondition (and (at ?r ?from) (connected ?from ?to) (open ?from ?to)
-                     (battery ?r ?bh) (next ?bl ?bh))
-  :effect (and (not (at ?r ?from)) (at ?r ?to)
-               (not (battery ?r ?bh)) (battery ?r ?bl)))
+(:action di
+  :parameters (?r - robot ?tu ?den - cho ?l1 ?l2 - muc-pin)
+  :precondition (and (o ?r ?tu) (noi ?tu ?den)
+                     (pin ?r ?l1) (giam ?l1 ?l2))
+  :effect (and (not (o ?r ?tu)) (o ?r ?den)
+               (not (pin ?r ?l1)) (pin ?r ?l2)))
 ```
 
 - `:parameters` khai báo biến có kiểu (`:typing`).
 - `:precondition` là hội (`and`) các atom phải đúng = `pre(a)`.
 - `:effect`: atom có `not` là `del(a)`, còn lại là `add(a)`.
 
-### 2.3 Domain hospital-robot: 10 hành động
+### 2.3 Domain robot-nha-hang: 10 hành động
 
-| Hành động | Điều kiện chính | Kết quả |
-| --- | --- | --- |
-| `move` | ở phòng kề, lối đi mở, còn pin | sang phòng mới, pin − 1 |
-| `open-door` | cửa đóng (không khóa) | mở cả 2 chiều |
-| `unlock-door` | cửa khóa, có đúng thẻ | mở cả 2 chiều |
-| `pick-key` | thẻ ở cùng phòng | có thẻ (không chiếm tay) |
-| `pick-up` | tay rảnh, đồ ở cùng phòng | đang cầm đồ |
-| `put-down` | đang cầm đồ | để đồ xuống, tay rảnh |
-| `deliver` | đang cầm, ở phòng đích, phòng sạch | đã giao |
-| `charge` | ở trạm sạc | pin + 1 |
-| `ride-elevator` | ở sảnh thang máy | sang tầng khác, không tốn pin |
-| `sanitize` | phòng bẩn, còn pin | phòng sạch, pin − 1 |
+Vòng đời một lượt khách: đón → xếp bàn → nhận order → lấy món ở bếp/bar → phục vụ; với bàn khách cũ: dọn bát → trả bát ở khu rửa → lau bàn. Robot có khay nhiều ngăn (mỗi ngăn chứa một món **hoặc** một chồng bát bẩn) và pin có mức.
+
+| # | Hành động | Điều kiện chính | Kết quả |
+| --- | --- | --- | --- |
+| 1 | `di` | ở chỗ A, A nối B, còn pin | sang B, pin − 1 |
+| 2 | `don-khach` | ở cửa, khách đang chờ, rảnh tay | đang dẫn khách |
+| 3 | `xep-ban` | ở khu của bàn, đang dẫn khách, bàn trống **và** sạch | khách ngồi, rảnh tay |
+| 4 | `nhan-order` | ở khu của bàn, khách ngồi, món của khách, món chưa gọi | món đã gọi |
+| 5 | `lay-mon` | ở bếp/bar nơi lấy món, món đã gọi, ngăn trống | món trên ngăn |
+| 6 | `phuc-vu` | ở khu của bàn, khách ngồi, món của khách nằm trên ngăn | món đã phục vụ, ngăn trống |
+| 7 | `don-bat` | ở khu của bàn, bàn có bát bẩn, ngăn trống | bát bẩn trên ngăn, bàn đã dọn |
+| 8 | `tra-bat` | ở khu rửa, ngăn chứa bát bẩn | ngăn trống |
+| 9 | `lau-ban` | ở khu của bàn, bàn đã dọn | bàn sạch |
+| 10 | `sac-pin` | ở trạm sạc | pin đầy |
+
+Chuỗi phụ thuộc: `don-khach → xep-ban → nhan-order → lay-mon → phuc-vu`; bàn bẩn thì `don-bat → tra-bat` và `don-bat → lau-ban → xep-ban`; `di` ↔ `sac-pin`. Mô tả đầy đủ nằm ở `nhahang/README.md`.
 
 ### 2.4 Predicate tĩnh và động
 
-- **Tĩnh:** không xuất hiện trong effect nào, nên không bao giờ đổi: `connected`, `elevator`, `destination`, `charger`, `next`, `key-opens`.
-- **Động (fluent):** `at`, `battery`, `open`, `closed`, `locked`, `holding`, `item-at`, `delivered`, `dirty`, `clean`…
+- **Tĩnh:** không xuất hiện trong effect nào, nên không bao giờ đổi: `noi`, `la-cua`, `la-khu-rua`, `la-tram-sac`, `ban-tai`, `lay-tai`, `mon-cua`, `ngan-cua`, `giam`, `pin-day`.
+- **Động (fluent):** `o`, `pin`, `ranh-tay`, `dang-dan`, `khach-cho`, `khach-ngoi`, `ban-trong`, `ban-sach`, `co-bat-ban`, `da-don`, `chua-goi`, `da-goi`, `ngan-trong`, `mon-tren`, `bat-ban-tren`, `da-phuc-vu`.
 
 Phân biệt hai loại này là nền tảng của grounding hiệu quả (Phần 3).
 
 ### 2.5 Mẹo mô hình hóa (giải thích được khi bảo vệ)
 
-1. **Rời rạc hóa số học:** STRIPS không có số, nên pin là các mức `b0..bN` nối bởi `next`. PDDL 2.1 có numeric fluents \[14\], nhưng planner cổ điển và code tự cài của nhóm không hỗ trợ.
-2. **Không dùng tiền điều kiện phủ định:** thay `(not (locked ?x ?y))` bằng predicate dương `open`/`closed`. Giữ được STRIPS thuần và đơn giản hóa heuristic relaxed.
-3. **Hiệu ứng hai chiều:** mở cửa phải thêm cả `open x y` và `open y x`. Quên một chiều là lỗi mô hình kinh điển: robot đi được mà không về được.
-4. **Nhúng quy tắc nghiệp vụ vào điều kiện:** `deliver` đòi `clean ?x` — buộc planner chèn `sanitize` trước khi giao.
+1. **Rời rạc hóa số học:** STRIPS không có số, nên pin là các mức `l0..lN` nối bởi `giam`. PDDL 2.1 có numeric fluents \[14\], nhưng planner cổ điển và code tự cài của nhóm không hỗ trợ.
+2. **Không dùng tiền điều kiện phủ định:** thay `(not (da-goi ?m))` bằng predicate dương `chua-goi`; thay `(not (co-khach ?b))` bằng `ban-trong`, và `(not (sach ?b))` bằng `ban-sach`. Giữ được STRIPS thuần và đơn giản hóa heuristic relaxed.
+3. **Mỗi hành động phải xóa trạng thái cũ và thêm trạng thái mới đủ:** lỗi thật của nhóm khi thiết kế là `nhan-order` chỉ thêm `da-goi`, không xóa `chua-goi`, nên robot có thể order lại một món sau khi `lay-mon` đã xóa `da-goi`. Cách sửa là thêm `chua-goi` vào điều kiện và xóa nó khi order. Tương tự, `lay-mon` mà quên xóa `ngan-trong` thì một ngăn chứa được nhiều món (lỗi N1 ở Phần 8).
+4. **Nhúng quy tắc nghiệp vụ vào điều kiện:** `xep-ban` đòi `ban-trong` **và** `ban-sach` — buộc planner chèn `don-bat`, `tra-bat`, `lau-ban` trước khi đón khách mới vào bàn còn bát bẩn. Một ngăn chứa món **hoặc** bát bẩn (`ngan-trong`) khiến robot phải cân đối số lượt đi.
 
 ### 2.6 Problem và bộ sinh bài toán
 
-`generator/gen_problem.py` sinh p01 (3 phòng, 1 món) tới p15 (32 phòng, 4 tầng, 8 món, 2 robot). Dung lượng pin được tự nâng lên ≥ `2·(số phòng mỗi tầng − 1) + 1` để luôn đi được tới phòng xa nhất rồi quay về sạc. Bài `u01` cố ý để pin = 2, nên **vô nghiệm**, dùng cho phân tích lỗi.
+`nhahang/gen_problem.py` sinh p01 (1 khu, 1 bàn, 1 khách, 1 món, 1 robot) tới p10 (6 khu, 6 bàn, 4 khách, 12 món, 2 robot, khay 2×3 ngăn). Bản đồ luôn có dạng `cua – kv1 – … – kvN – bep – khu-rua`, thêm `quay-bar` nối `kv1` và `tram-sac` nối `bep`. Độ khó tăng theo bốn trục: số món/khách, số bàn bẩn, **pin ít** (p06: 12 mức, p08: 14, p10: 16 buộc robot phải ghé sạc) và **2 robot** (p09, p10). Bài vô nghiệm không có sẵn: ta tạo bằng cách cố ý làm sai domain (thí nghiệm N4, Phần 8).
 
-**Thực hành:** mở `problems/p01.pddl` trên editor.planning.domains \[15\], bấm Solve, so kế hoạch 6 bước với planner của nhóm. Sau đó thử thêm action `return-to-dock` rồi viết goal "robot về phòng `f1r0`".
+**Thực hành:** mở `nhahang/problems/p01.pddl` trên editor.planning.domains \[15\], bấm Solve, so kế hoạch 10 bước với planner của nhóm (mục 5.4). Sau đó thử thêm goal `(o robot1 tram-sac)` (robot phải kết thúc ở trạm sạc) rồi xem kế hoạch dài thêm mấy bước.
 
 ## Phần 3. Grounding và biểu diễn trạng thái
 
-Grounding biến mỗi action schema có biến thành các hành động cụ thể bằng cách thay biến bằng object, ví dụ `move ?r ?from ?to ?bh ?bl` thành `move r0 f1r0 f1r1 b6 b5`. Mọi planner hiện đại đều ground trước khi tìm; Fast Downward gọi bước này là *translate* \[10\].
+Grounding biến mỗi action schema có biến thành các hành động cụ thể bằng cách thay biến bằng object, ví dụ `di ?r ?tu ?den ?l1 ?l2` thành `di robot1 bep kv1 l20 l19`. Mọi planner hiện đại đều ground trước khi tìm; Fast Downward gọi bước này là *translate* \[10\].
 
 ### 3.1 Bùng nổ tổ hợp
 
 Số hành động cụ thể của một schema bằng tích kích thước miền các tham số:
 
 ```latex
-|\text{ground}(\texttt{move})| = |R| \cdot |Rooms|^2 \cdot |Levels|^2
+|\text{ground}(\texttt{di})| = |R| \cdot |Cho|^2 \cdot |MucPin|^2
 ```
 
-Với p15 (2 robot, 32 phòng, 16 mức pin) là 2 × 32² × 16² ≈ 524 nghìn biến thể, nhưng chỉ vài trăm có nghĩa (phòng phải kề nhau, mức pin phải liền nhau).
+Với p10 (2 robot, 11 chỗ, 17 mức pin) là 2 × 11² × 17² ≈ 70 nghìn biến thể cho riêng `di`, nhưng chỉ vài trăm có nghĩa (hai chỗ phải nối nhau, hai mức pin phải liền nhau). Sau cắt tỉa, **cả 10 loại hành động** của p10 chỉ còn 1 408 hành động cụ thể (p01: 226).
 
 ### 3.2 Hai kỹ thuật cắt tỉa (trong `planner/grounding.py`)
 
-1. **Lọc sớm bằng predicate tĩnh:** gán tham số bằng quay lui; ngay khi một atom tĩnh như `connected ?from ?to` đủ biến, kiểm tra nó có trong `:init` không, sai thì cắt cả nhánh. Atom tĩnh sau đó bị bỏ khỏi trạng thái vì luôn đúng.
+1. **Lọc sớm bằng predicate tĩnh:** gán tham số bằng quay lui; ngay khi một atom tĩnh như `noi ?tu ?den` đủ biến, kiểm tra nó có trong `:init` không, sai thì cắt cả nhánh. Ví dụ `lay-mon` chỉ sinh ra với cặp (món, chỗ) có `lay-tai`: món lấy ở quầy bar sẽ không bao giờ có hành động lấy ở bếp. Atom tĩnh sau đó bị bỏ khỏi trạng thái vì luôn đúng.
 2. **Khả năng đạt tới trong bài toán relaxed:** bỏ hết delete, lặp đến điểm bất động để tìm mọi atom có thể đúng. Hành động có điều kiện không bao giờ đạt được bị loại. Đây cũng là ý tưởng của heuristic ở Phần 5 \[8\].
 
 ### 3.3 Trạng thái bằng bitmask
@@ -175,9 +179,9 @@ successor  = (state & ~a.delete) | a.add
 
 ### 3.4 Sinh trạng thái con nhanh
 
-Duyệt mọi hành động ở mỗi nút tốn O(|A|). Code gắn mỗi hành động với một điều kiện *hiếm gặp nhất* của nó (thường là `at robot phòng`), rồi chỉ xét các hành động gắn với atom đang đúng. Fast Downward dùng cấu trúc cùng mục đích, gọi là *successor generator* \[10\].
+Duyệt mọi hành động ở mỗi nút tốn O(|A|). Code gắn mỗi hành động với một điều kiện *hiếm gặp nhất* của nó (thường là `o robot chỗ`), rồi chỉ xét các hành động gắn với atom đang đúng. Fast Downward dùng cấu trúc cùng mục đích, gọi là *successor generator* \[10\].
 
-**Tự kiểm tra:** vì sao `connected` không cần nằm trong bitmask trạng thái, còn `open` thì cần?
+**Tự kiểm tra:** vì sao `noi` không cần nằm trong bitmask trạng thái, còn `ban-sach` thì cần?
 
 ## Phần 4. Thuật toán tìm kiếm
 
@@ -219,9 +223,9 @@ nên A\* phải lấy `n` trước `G2`, mâu thuẫn \[6\], \[1, Ch. 3\]. Code 
 
 ### 4.5 Chứng minh vô nghiệm
 
-BFS trả `unsolvable` khi open rỗng: mọi trạng thái đạt tới được đều đã xét mà không có đích. Với `u01`, BFS dừng sau 53 nút — đây là một **chứng minh** (vét cạn), không phải phỏng đoán.
+BFS trả `unsolvable` khi open rỗng: mọi trạng thái đạt tới được đều đã xét mà không có đích. Ví dụ: trong thí nghiệm lỗi mô hình, domain bị làm sai N4 (`lau-ban` quên thêm `ban-sach`) làm p03, p04, p05 vô nghiệm, và BFS báo `unsolvable`. Đây là một **chứng minh** (vét cạn), không phải phỏng đoán.
 
-**Tự kiểm tra:** với `w = 2`, Weighted A\* trên p06 cho kế hoạch 42 bước, bằng độ dài BFS tìm được. Điều đó có mâu thuẫn với cận `w ×` tối ưu không?
+**Tự kiểm tra:** chạy `--search wastar` (w = 2, h\_FF) trên p03: kế hoạch 22 bước, tối ưu là 20. Điều đó có mâu thuẫn với cận `w ×` tối ưu không? (Gợi ý: so 22 với 40, và nhớ h\_FF không admissible.)
 
 ## Phần 5. Heuristic
 
@@ -229,7 +233,7 @@ Heuristic độc lập miền được tính tự động từ mô hình PDDL b�
 
 ### 5.1 Delete relaxation
 
-Bỏ hết tập xóa: atom một khi đúng thì đúng mãi. Trong bài relaxed, robot "ở mọi phòng đã từng đi qua" và pin không bao giờ giảm. Chi phí tối ưu của bài relaxed, ký hiệu `h+`, là admissible, nhưng tính `h+` là NP-khó \[16\], nên người ta xấp xỉ nó.
+Bỏ hết tập xóa: atom một khi đúng thì đúng mãi. Trong bài relaxed, robot "ở mọi chỗ đã từng đi qua", pin không bao giờ giảm, khay không bao giờ đầy. Chi phí tối ưu của bài relaxed, ký hiệu `h+`, là admissible, nhưng tính `h+` là NP-khó \[16\], nên người ta xấp xỉ nó.
 
 ### 5.2 h\_max và h\_add (Bonet & Geffner \[8\])
 
@@ -249,35 +253,45 @@ Trích một **kế hoạch relaxed cụ thể** rồi đếm số hành động
 
 ### 5.4 Tính tay trên p01
 
-p01: robot `r0` ở `f1r0`, pin `b6`; món `i0` ở `f1r2`, cần giao về `f1r0`; mọi cửa mở, mọi phòng sạch. Kế hoạch tối ưu dài **6** (sang, sang, nhặt, về, về, giao).
+p01: robot `robot1` ở `bep`, pin `l20`; 1 khách (`khach1`) chờ ở `cua`, 1 bàn `ban1` ở khu `kv1`, món `mon-khach1-1` lấy ở `bep`. Bản đồ: `cua – kv1 – bep`, `kv1 – quay-bar`, `bep – khu-rua`, `bep – tram-sac`. Mục tiêu: món đã phục vụ, bàn sạch, ngăn trống. Kế hoạch tối ưu dài **10**: đi sang `kv1`, sang `cua`, đón khách, về `kv1`, xếp bàn, nhận order, đi `bep`, lấy món, về `kv1`, phục vụ.
+
+Hai mục tiêu `ban-sach ban1` và `ngan-trong ngan1-1` đã đúng ở `s0` (chi phí 0), nên chỉ còn `da-phuc-vu`:
 
 | Atom | c (h\_max) | c (h\_add) | Vì sao |
 | --- | --- | --- | --- |
-| `at r0 f1r0`, `battery r0 b6`, `item-at i0 f1r2`, `hand-free r0` | 0 | 0 | có sẵn trong `s0` |
-| `at r0 f1r1` | 1 | 1 | `move` từ `f1r0`, điều kiện đều = 0 |
-| `at r0 f1r2` | 2 | 2 | `move` từ `f1r1` (pin `b6` vẫn "đúng" trong relaxed) |
-| `holding r0 i0` | 3 | 3 | `pick-up`, cần `at r0 f1r2` = 2 |
-| `delivered i0` | 4 | 4 | `deliver` ở `f1r0`: `at r0 f1r0` = 0, `holding` = 3 |
+| `o robot1 bep`, `pin robot1 l20`, `khach-cho khach1`, `chua-goi …`, `ngan-trong …` | 0 | 0 | có sẵn trong `s0` |
+| `o robot1 kv1` | 1 | 1 | `di` từ `bep`, điều kiện đều = 0 |
+| `o robot1 cua` | 2 | 2 | `di` từ `kv1` (pin `l20` vẫn "đúng" trong relaxed) |
+| `dang-dan robot1 khach1` | 3 | 3 | `don-khach`, cần `o robot1 cua` = 2 |
+| `khach-ngoi khach1 ban1` | 4 | 5 | `xep-ban`: cần `o robot1 kv1` = 1 và `dang-dan` = 3; h\_add cộng 1 + 3 + 1 |
+| `da-goi …` | 5 | 7 | `nhan-order`: cần `o robot1 kv1` và `khach-ngoi` |
+| `mon-tren … ngan1-1` | 6 | 8 | `lay-mon` ở `bep` (= 0), cần `da-goi` |
+| `da-phuc-vu …` | 7 | 15 | `phuc-vu`: cần `o robot1 kv1` (1), `khach-ngoi` và `mon-tren` |
 
-Kết quả: h\_max = h\_add = 4; h\_FF = 4 (kế hoạch relaxed: move, move, pick-up, deliver). Cả ba đều **thấp hơn 6**, vì trong bài relaxed robot không cần quay về: `at r0 f1r0` không bao giờ bị xóa. Đây là ví dụ ngắn nhất giải thích vì sao delete relaxation ước lượng thấp.
+Kết quả: **h\_max = 7**, **h\_add = 15** (đếm trùng `o robot1 kv1` và `khach-ngoi` nhiều lần), **h\_FF = 7** (kế hoạch relaxed: `di`, `di`, `don-khach`, `xep-ban`, `nhan-order`, `lay-mon`, `phuc-vu`). h\_max và h\_FF **thấp hơn 10**, vì trong bài relaxed robot không cần đi lại: `o robot1 kv1` và `o robot1 bep` không bao giờ bị xóa, nên ba bước `cua → kv1`, `kv1 → bep`, `bep → kv1` biến mất. Đây là ví dụ ngắn nhất giải thích vì sao delete relaxation ước lượng thấp; h\_add = 15 thì vượt 10, nên **không admissible**. Heuristic riêng miền cho 8, gần hơn.
 
-### 5.5 Heuristic riêng miền (`HospitalHeuristic`)
+### 5.5 Heuristic riêng miền (`RestaurantHeuristic`)
 
-Với mỗi món chưa giao: quãng đường BFS trên đồ thị phòng (robot → món → đích), cộng 2 hành động nhặt/giao, cộng số phòng đích còn bẩn (mỗi phòng tính 1 lần); lấy max quãng đường + tổng hành động cố định. Tính rất rẻ, nhưng **bỏ qua pin và cửa khóa**, nên khi dùng với GBFS dễ dẫn robot vào ngõ cụt hết pin. Dù vậy nó admissible: ba nhóm hành động (nhặt/giao, khử khuẩn, di chuyển) rời nhau và mỗi nhóm là cận dưới, còn bỏ qua pin và cửa chỉ làm ước lượng nhỏ đi. Vì vậy A\* + heuristic này cho kế hoạch tối ưu: p06 ra 42 bước trong 6,8 s (BFS mất 12,7 s), p04 chỉ mở 155 nút so với 712 của A\* + h\_max; test tests/test\_planner.py kiểm chứng độ dài trùng BFS ở p01–p05.
+Heuristic cộng cận dưới số hành động **của từng loại**: `h = PV + LM + NO + DK + XB + DB + TB + LB + N`, tức số món chưa phục vụ, chưa lên khay, chưa gọi, số khách chưa đón, chưa ngồi, số bàn chưa dọn, chưa trả bát, chưa lau, cộng cận dưới số bước đi `N` (BFS trên đồ thị `noi`; với 1 robot lấy max theo các "chuỗi điểm phải ghé", ví dụ món chưa gọi: robot → bàn → bếp → bàn). Các loại hành động rời nhau và mỗi số hạng là cận dưới, còn bỏ qua pin chỉ làm ước lượng nhỏ đi, nên heuristic **admissible** và A\* + heuristic này cho kế hoạch tối ưu. Chứng minh chi tiết nằm trong báo cáo (Chương 2).
+
+Tính rất rẻ (khoảng 34 µs mỗi nút), nhưng **bỏ qua pin**: khi pin ít (p06: 12 mức, p08: 14, p10: 16) nó đánh giá quá thấp và dẫn robot đi sai hướng. Đo trên p01–p06, tỷ lệ h(s0)/h\* là 0,80; 0,67; 0,80; 0,64; 0,68; 0,60 (tối ưu 10, 18, 20, 28, 37, 52). Kết quả: p06 A\* + h\_domain mở 170 687 nút so với 1 677 507 của BFS (ít hơn 9,8 lần) và 285 308 của LM-cut. Test `tests/test_nhahang.py` kiểm chứng độ dài tối ưu ở p01–p04.
 
 ### 5.6 Đánh đổi: thông tin vs chi phí mỗi nút
 
-Heuristic mạnh hơn thì mở ít nút hơn, nhưng mỗi nút tốn hơn. Thực nghiệm chạy thử của nhóm (timeout 20 s) cho thấy điều này rõ:
+Heuristic mạnh hơn thì mở ít nút hơn, nhưng mỗi nút tốn hơn. Kết quả chạy thử của nhóm (timeout 30 s, 1 lần chạy) cho thấy điều này rõ:
 
 | Bài | Cấu hình | Nút mở rộng | Kết quả |
 | --- | --- | --- | --- |
-| p06 | BFS | 643 931 | giải được, 12,7 s, 42 bước |
-| p06 | A\* + h\_max | > 123 000 | hết 20 s |
-| p07 | BFS | 483 956 | 25 bước, 13,0 s |
-| p07 | A\* + h\_FF | 214 | 25 bước, 0,09 s |
-| p05 | GBFS + h\_FF | 80 | 30 bước (tối ưu là 16) |
+| p04 | BFS | 49 197 | 28 bước, 0,39 s |
+| p04 | A\* + h\_max | 16 125 | 28 bước, 2,75 s |
+| p04 | A\* + h\_domain | 1 549 | 28 bước, 0,05 s |
+| p05 | A\* + h\_max | 150 000 | hết 30 s |
+| p05 | A\* + h\_domain | 13 977 | 37 bước, 0,57 s |
+| p05 | GBFS + h\_FF | 181 | 45 bước (tối ưu là 37), 0,07 s |
+| p06 | BFS | 1 677 507 | 52 bước, 19,9 s |
+| p06 | A\* + h\_domain | 170 687 | 52 bước, 6,2 s |
 
-Ở p07, A\* + h\_max mở ít nút hơn BFS khoảng 10 lần (48 353 so với 483 956) nhưng mỗi nút tốn hơn khoảng 11 lần, nên tổng thời gian vẫn chậm hơn (14,9 s so với 13,0 s); ở p06 nó hết giờ còn BFS giải được. Ngược lại, h\_FF giảm số nút ở p07 hơn 2000 lần nên thắng áp đảo.
+Ở p04, A\* + h\_max mở ít nút hơn BFS khoảng 3 lần (16 125 so với 49 197) nhưng mỗi nút tốn khoảng 170 µs so với 8 µs, nên tổng thời gian chậm hơn 7 lần; ở p05 nó hết giờ còn BFS giải được. Ngược lại, h\_domain vừa giảm số nút mạnh (p04 giảm 32 lần so với BFS) vừa rẻ (khoảng 34 µs mỗi nút) nên thắng áp đảo. GBFS + h\_FF mở rất ít nút nhưng kế hoạch dài hơn tối ưu (45 so với 37).
 
 ### 5.7 Các heuristic mạnh hơn (nêu trong phần so sánh)
 
@@ -285,7 +299,7 @@ Heuristic mạnh hơn thì mở ít nút hơn, nhưng mỗi nút tốn hơn. Th�
 - **Landmark** \[12\]: atom bắt buộc phải đúng ở một lúc nào đó trong mọi kế hoạch; planner LAMA kết hợp landmark với h\_FF (`lama-first`).
 - **Causal graph heuristic** \[10\]: heuristic gốc của Fast Downward, dựa trên biểu diễn biến đa trị.
 
-**Tự kiểm tra:** tính h\_add tại `s0` cho p01 nếu phòng `f1r0` bẩn. H\_max thay đổi thế nào?
+**Tự kiểm tra:** giả sử `ban1` ở p01 đang còn bát bẩn (`co-bat-ban ban1`, không có `ban-sach ban1`). Hành động nào phải thêm vào kế hoạch relaxed? h\_max tại `s0` thay đổi thế nào?
 
 ## Phần 6. Fast Downward, VAL và thiết kế thực nghiệm
 
@@ -295,20 +309,20 @@ Baseline là Fast Downward \[10\] với hai cấu hình: `lama-first` (nhanh, kh
 
 Fast Downward không tìm trực tiếp trên biểu diễn mệnh đề của PDDL. Nó chạy ba pha \[10\]:
 
-1. **Translate:** chuyển PDDL sang bài toán biến đa trị (SAS+). Ví dụ 15 atom `at r0 f1rX` gộp thành một biến `vị-trí(r0)` có 15 giá trị, làm lộ ràng buộc "robot chỉ ở một chỗ".
+1. **Translate:** chuyển PDDL sang bài toán biến đa trị (SAS+). Ví dụ ở p01, 6 atom `o robot1 …` (cửa, kv1, bếp, khu rửa, bar, trạm sạc) gộp thành một biến `vị-trí(robot1)` có 6 giá trị, 21 atom `pin robot1 l0..l20` gộp thành một biến có 21 giá trị. Cách này làm lộ ràng buộc "robot chỉ ở một chỗ, chỉ có một mức pin".
 2. **Preprocess / knowledge compilation:** dựng cấu trúc dữ liệu tìm kiếm (successor generator…).
 3. **Search:** tìm kiếm heuristic với cấu hình chọn qua `--search` hoặc `--alias`.
 
-Cách chạy (Docker, dễ nhất trên Windows):
+Cách chạy: runner tự dùng Fast Downward nếu đã `pip install up-fast-downward`; hoặc chạy tay bằng Docker (dễ nhất trên Windows):
 
 ```bash
-docker run --rm -v %cd%:/work aibasel/downward --alias lama-first /work/domain/domain.pddl /work/problems/p05.pddl
-docker run --rm -v %cd%:/work aibasel/downward /work/domain/domain.pddl /work/problems/p05.pddl --search "astar(lmcut())"
+docker run --rm -v %cd%:/work aibasel/downward --alias lama-first /work/nhahang/domain.pddl /work/nhahang/problems/p05.pddl
+docker run --rm -v %cd%:/work aibasel/downward /work/nhahang/domain.pddl /work/nhahang/problems/p05.pddl --search "astar(lmcut())"
 ```
 
 ### 6.2 VAL
 
-VAL mô phỏng kế hoạch trên domain/problem và báo bước nào vi phạm điều kiện \[13\]: `Validate -v domain.pddl p05.pddl plan.txt`. Không có VAL, runner dùng `planner/validate.py`. Validator này mô phỏng trên tập atom, không dùng chung code grounding/bitmask với planner, nên bắt được lỗi grounding.
+VAL mô phỏng kế hoạch trên domain/problem và báo bước nào vi phạm điều kiện \[13\]: `Validate -v domain.pddl p05.pddl plan.txt`. Không có VAL, runner dùng `planner/validate.py`. Validator này mô phỏng trên tập atom, không dùng chung code grounding/bitmask với planner, nên bắt được lỗi grounding. Ví dụ thật: ở thí nghiệm N1, planner trên domain sai ra kế hoạch 19 bước cho p03, validator đối chiếu với domain gốc và báo "bước 12 thiếu precondition `ngan-trong ngan1-1`".
 
 ### 6.3 Chỉ số đánh giá
 
@@ -330,19 +344,21 @@ Kiểu đánh giá này theo cách các cuộc thi IPC chấm planner: coverage 
 
 ## Pipeline hệ thống từ đầu đến cuối
 
-Toàn bộ hệ đề 6 chạy qua 9 giai đoạn, từ sinh bài toán tới báo cáo; `run_all.bat` chạy tuần tự cả 9. Bảng dưới ghi đầu vào, lệnh, đầu ra và cách kiểm tra từng giai đoạn.
+Toàn bộ hệ chạy qua 9 giai đoạn, từ sinh bài toán tới báo cáo; `run_all.bat` chạy tuần tự cho nhà hàng, Rovers và Barman. Bảng dưới ghi đầu vào, lệnh, đầu ra và cách kiểm tra từng giai đoạn (ví dụ cho miền nhà hàng).
 
 | # | Giai đoạn | Đầu vào | Script / lệnh | Đầu ra | Kiểm tra đúng |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Sinh bài toán | tham số preset (số tầng, phòng, món, cửa, robot, pin) | `python generator\gen_problem.py --preset all --out problems` | `problems/p01..p15.pddl`, `u01.pddl`, `problems_meta.json` | p01–p15 có nghiệm, u01 vô nghiệm |
+| 1 | Sinh bài toán | tham số từng bậc thang (khu, bàn, khách, món, ngăn, pin, robot) | `python nhahang\gen_problem.py --ladder nhahang\problems` | `nhahang/problems/p01..p10.pddl` | p01–p06 có nghiệm tối ưu kiểm bằng BFS |
 | 2 | Đọc PDDL | `domain.pddl` + 1 problem | `planner/pddl_parser.py` (`parse_domain`, `parse_problem`) | đối tượng `Domain`, `Problem` | báo lỗi khi thiếu/thừa ngoặc |
-| 3 | Grounding | `Domain`, `Problem` | `planner/grounding.py` (`ground`) | `Task`: facts, hành động cụ thể, bitmask init/goal | `n_facts`, `n_actions` in ra hợp lý |
-| 4 | Tìm kiếm + heuristic | `Task`, thuật toán, heuristic | `python -m planner.plan domain\domain.pddl problems\p05.pddl --search astar --h hff` | kế hoạch, số nút, thời gian | BFS và A\* + h\_max cùng độ dài |
+| 3 | Grounding | `Domain`, `Problem` | `planner/grounding.py` (`ground`) | `Task`: facts, hành động cụ thể, bitmask init/goal | p01: 38 facts, 226 hành động |
+| 4 | Tìm kiếm + heuristic | `Task`, thuật toán, heuristic | `python -m planner.plan nhahang\domain.pddl nhahang\problems\p05.pddl --search astar --h hff` | kế hoạch, số nút, thời gian | BFS và A\* + h\_max cùng độ dài |
 | 5 | Kiểm tra kế hoạch | kế hoạch | `planner/validate.py` hoặc VAL (`VAL_PATH`) | hợp lệ / bước vi phạm | mọi kế hoạch `valid = True` |
-| 6 | Baseline | domain + problem | Fast Downward qua Docker (`set FD_MODE=docker`) | kế hoạch `lama-first`, `astar(lmcut())` | lời giải LM-cut là chuẩn độ dài tối ưu |
-| 7 | Chạy thực nghiệm | mọi planner × mọi bài | `python eval\runner.py --timeout 300 --reps 3` | `results/results.csv` | không có dòng `error` |
-| 8 | Báo cáo | `results.csv` | `python eval\report.py` | `results/report/report.md`, `time.png`, `expanded.png`, `coverage.png` | coverage, thời gian, số nút, độ dài đủ bảng |
-| 9 | Kiểm thử | toàn bộ code | `python -m pytest -q` | 16 test | 16 passed |
+| 6 | Baseline | domain + problem | Fast Downward (`pip install up-fast-downward`, runner tự nhận) | kế hoạch `lama-first`, `astar(lmcut())` | lời giải LM-cut là chuẩn độ dài tối ưu |
+| 7 | Chạy thực nghiệm | mọi planner × mọi bài | `python -m eval.runner --bench nhahang --timeout 300 --reps 3 --out results\results_nhahang.csv` | `results/results_nhahang.csv` | không có dòng `error` |
+| 8 | Báo cáo | `results_nhahang.csv` | `python -m eval.report --csv results\results_nhahang.csv --out results\report_nhahang` | `results/report_nhahang/report.md`, `time.png`, `expanded.png`, `coverage.png` | coverage, thời gian, số nút, độ dài đủ bảng |
+| 9 | Kiểm thử | toàn bộ code | `python -m pytest -q` | 28 test | 28 passed |
+
+Thí nghiệm lỗi mô hình (Phần 8) chạy riêng: `python -m eval.model_error_experiment --bench nhahang`.
 
 **Cài đặt một lần trước khi chạy:** `setup_venv.bat` (tạo `.venv`, cài thư viện, chạy test). Fast Downward và VAL là tuỳ chọn; thiếu chúng thì giai đoạn 5 dùng validator tự viết và giai đoạn 6 bị bỏ qua.
 
@@ -355,7 +371,7 @@ Nên đọc code theo đúng thứ tự dữ liệu chảy qua planner: PDDL →
 ```text
 PDDL đầu vào ──► Parser ──► Grounding ──► Tìm kiếm ──► Kiểm tra plan ──► Báo cáo
 (domain.pddl,    (pddl_     (grounding.py:  (search.py)   (validate.py    (runner.py,
- p01..p15)        parser.py)  atom → bit,       ▲  │         / VAL)          report.py)
+ p01..p10)        parser.py)  atom → bit,       ▲  │         / VAL)          report.py)
                               action → mask)    │  ▼
                                             Heuristic (heuristics.py): h(s) mỗi nút
 ```
@@ -364,25 +380,26 @@ Grounding chạy một lần; tìm kiếm gọi heuristic tại mỗi nút sinh 
 
 | Thứ tự | File | Đọc để hiểu | Hàm chính |
 | --- | --- | --- | --- |
-| 1 | `domain/domain.pddl` | 10 hành động (Phần 2) | — |
-| 2 | `generator/gen_problem.py` | cách sinh bài, bảo đảm có nghiệm, bài `u01` | `generate`, `PRESETS` |
+| 1 | `nhahang/domain.pddl` | 10 hành động (Phần 2) | — |
+| 2 | `nhahang/gen_problem.py` | cách sinh 10 bài tăng dần | `gen`, `LADDER` |
 | 3 | `planner/pddl_parser.py` | tách token, dựng cây S-expression, đọc kiểu | `parse_domain`, `parse_problem` |
 | 4 | `planner/grounding.py` | Phần 3: cắt tỉa tĩnh, reachability, bitmask | `ground`, `Task.applicable`, `Task.apply` |
 | 5 | `planner/search.py` | Phần 4 | `bfs`, `best_first` |
-| 6 | `planner/heuristics.py` | Phần 5 | `RelaxedHeuristic`, `HospitalHeuristic` |
+| 6 | `planner/heuristics.py` | Phần 5 | `RelaxedHeuristic`, `RestaurantHeuristic` |
 | 7 | `planner/validate.py` | kiểm tra kế hoạch độc lập | `validate_plan` |
 | 8 | `planner/plan.py` | CLI gộp tất cả | `solve` |
 | 9 | `eval/runner.py` | chạy mọi planner × bài, timeout cứng bằng process riêng, gọi Fast Downward/VAL | `run_own`, `run_fd` |
 | 10 | `eval/report.py` | bảng coverage, thời gian, số nút, biểu đồ | `main` |
-| 11 | `tests/test_planner.py` | các tính chất được kiểm chứng | 16 test |
+| 11 | `eval/model_error_experiment.py` | cố ý làm sai domain (N1–N4) để xem lỗi bị phát hiện thế nào | `NH_MUTATIONS` |
+| 12 | `tests/test_nhahang.py`, `tests/test_rovers.py` | các tính chất được kiểm chứng | 28 test cả hai file |
 
 ### 7.1 Lệnh thực hành theo từng bước
 
 ```bat
-python -m planner.plan domain\domain.pddl problems\p01.pddl --search bfs
-python -m planner.plan domain\domain.pddl problems\p04.pddl --search astar --h hmax
-python -m planner.plan domain\domain.pddl problems\p04.pddl --search astar --h hff
-python -m planner.plan domain\domain.pddl problems\p10.pddl --search gbfs --h domain -o plan.txt
+python -m planner.plan nhahang\domain.pddl nhahang\problems\p01.pddl --search bfs
+python -m planner.plan nhahang\domain.pddl nhahang\problems\p04.pddl --search astar --h hmax
+python -m planner.plan nhahang\domain.pddl nhahang\problems\p04.pddl --search astar --h domain
+python -m planner.plan nhahang\domain.pddl nhahang\problems\p10.pddl --search gbfs --h hff -o plan.txt
 python -m pytest -q
 ```
 
@@ -390,9 +407,9 @@ So `expanded` và `plan_length` giữa các lệnh trên cùng một bài: đó 
 
 ### 7.2 Test nói gì về tính đúng
 
-- BFS và A\* + h\_max cùng tối ưu, nên phải cho **cùng độ dài** trên p04.
-- A\* + heuristic riêng miền cho cùng độ dài với BFS ở p01–p05; h\_max và h\_domain tại trạng thái đầu ≤ độ dài tối ưu (kiểm tra admissible trên một điểm).
-- `u01` phải được báo `unsolvable`; validator phải bác bỏ kế hoạch sai.
+- BFS và A\* + h\_max cùng tối ưu, nên phải cho **cùng độ dài** trên p04 (28).
+- A\* + heuristic riêng miền cho đúng độ dài tối ưu ở p01–p04 (10, 18, 20, 28), và h tại trạng thái đầu ≤ độ dài tối ưu (kiểm tra admissible trên một điểm).
+- Domain bị làm sai N4 phải bị báo `unsolvable`; validator phải bác bỏ kế hoạch sai (N1).
 
 ## Phần 8. Phân tích lỗi và so sánh phương pháp
 
@@ -402,13 +419,13 @@ So `expanded` và `plan_length` giữa các lệnh trên cùng một bài: đó 
 
 | Nguyên nhân | Dấu hiệu trong `results.csv` | Ví dụ trong repo | Cách xử lý |
 | --- | --- | --- | --- |
-| Không gian trạng thái quá lớn | `timeout` với `expanded` rất lớn, BFS/A\* tối ưu chết trước | BFS từ p08, A\* + h\_max từ p06 | heuristic mạnh hơn, bỏ tối ưu (GBFS, Weighted A\*) |
-| Heuristic bị "lừa" | giải được nhưng kế hoạch rất dài, hoặc `expanded` tăng vọt ở một bài nhỏ | GBFS + h\_domain p06: 76 bước so với 42 tối ưu, vì bỏ qua pin | thêm pin vào heuristic, dùng h\_FF |
-| Mô hình PDDL sai | `unsolvable` trên bài đáng lẽ có nghiệm, hoặc VAL báo thiếu điều kiện | p03 ban đầu vô nghiệm vì pin 6 < 8 bước đi-về | sửa generator / domain, chạy lại VAL |
+| Không gian trạng thái quá lớn | `timeout` hoặc `node_limit` với `expanded` rất lớn, BFS/A\* tối ưu chết trước | BFS dừng ở p07 (quá giới hạn nút), A\* + h\_max hết giờ từ p05–p06 | heuristic mạnh hơn (h\_domain), bỏ tối ưu (GBFS, Weighted A\*) |
+| Heuristic bị "lừa" | giải được nhưng kế hoạch dài hơn nhiều, hoặc `expanded` tăng vọt ở một bài nhỏ | GBFS + h\_domain p06: 60 bước so với 52 tối ưu, vì bỏ qua pin (p06 chỉ có 12 mức) | thêm pin vào heuristic, dùng h\_FF |
+| Mô hình PDDL sai | `unsolvable` trên bài đáng lẽ có nghiệm, kế hoạch ngắn bất thường, hoặc VAL báo thiếu điều kiện | `chua-goi` ban đầu thiếu: robot order lại một món hai lần; N1 cho kế hoạch 19 bước ở p03 (đúng là 20) và validator bắt được | thêm predicate, chạy lại validator/VAL và `model_error_experiment` |
 
 ### 8.2 Cách viết một đoạn phân tích lỗi (mẫu)
 
-> GBFS + h\_FF hết giờ ở p15 (32 phòng, 8 món), trong khi GBFS + h\_domain giải trong 3,2 s. Nguyên nhân là **chi phí mỗi nút**: h\_FF chạy Dijkstra relaxed trên toàn bộ hành động đã ground ở mỗi nút, còn h\_domain chỉ tra bảng khoảng cách tính sẵn. Bù lại, h\_domain bỏ qua pin nên kế hoạch dài hơn (p10: 111 so với 98 bước).
+> A\* + h\_domain giải tối ưu p06 (52 bước) sau 170 687 nút, ít hơn 9,8 lần so với BFS (1 677 507 nút) và 1,7 lần so với LM-cut của Fast Downward (285 308 nút). Nguyên nhân là heuristic riêng miền đếm riêng từng loại hành động (phục vụ, lấy món, dọn bát, đi lại…) nên bám sát cấu trúc bài. Bù lại, nó **bỏ qua pin**: h(s0)/h\* chỉ còn 0,60 ở p06 và A\* hết giờ từ p07, nơi pin buộc robot phải ghé sạc. Hướng sửa: cộng thêm số lần sạc tối thiểu vào số hạng đi lại.
 
 Mỗi đoạn cần đủ bốn ý: **hiện tượng** (số liệu), **nguyên nhân** (gắn với lý thuyết Phần 4–5), **bằng chứng** (số nút, thời gian/nút), **hướng sửa**.
 
@@ -423,26 +440,26 @@ Mỗi đoạn cần đủ bốn ý: **hiện tượng** (số liệu), **nguyên
 | Tốc độ trên một miền cố định | chậm hơn (grounding, tổng quát) | có thể nhanh hơn nhiều |
 | Biểu diễn | khó với số học, thời gian (cần PDDL 2.1 \[14\]) | tùy ý |
 
-Kết luận nên viết: PDDL đáng giá khi miền hay thay đổi hoặc cần so nhiều planner; code riêng chỉ thắng khi miền cố định và cần tốc độ cực đại. Chính nhóm đã thấy điều này: heuristic riêng miền nhanh nhất nhưng phải viết tay và cho kế hoạch kém hơn.
+Kết luận nên viết: PDDL đáng giá khi miền hay thay đổi hoặc cần so nhiều planner; code riêng chỉ thắng khi miền cố định và cần tốc độ cực đại. Chính nhóm đã thấy điều này: heuristic riêng miền cho A\* mở ít nút nhất ở p01–p06 nhưng phải viết tay, và vì bỏ qua pin nên không giải nổi p08–p10 như LAMA.
 
 ## Phần 9. Câu hỏi bảo vệ và gợi ý trả lời
 
 Trả lời được 12 câu dưới đây mà không nhìn tài liệu là đã làm chủ đề 6. Mỗi gợi ý chỉ là ý chính; khi trả lời hãy kèm số liệu từ kết quả của nhóm.
 
 1. **Lập kế hoạch cổ điển khác tìm đường trên bản đồ ở đâu?** Gợi ý: đồ thị không cho sẵn, sinh dần từ mô hình STRIPS; kích thước tới 2^n; tồn tại kế hoạch là PSPACE-đầy đủ \[16\].
-2. **Vì sao pin lại là `b0..bN` mà không phải một con số?** Gợi ý: STRIPS không có số học; PDDL 2.1 có numeric fluents \[14\] nhưng planner cổ điển và code tự cài không hỗ trợ; cái giá là số hành động ground tăng theo bình phương số mức.
+2. **Vì sao pin lại là `l0..l20` mà không phải một con số?** Gợi ý: STRIPS không có số học; PDDL 2.1 có numeric fluents \[14\] nhưng planner cổ điển và code tự cài không hỗ trợ; cái giá là số hành động `di` ground tăng theo bình phương số mức.
 3. **Predicate tĩnh là gì, dùng để làm gì?** Gợi ý: không có trong effect nào; cắt tỉa sớm khi ground và bỏ khỏi trạng thái.
-4. **Chứng minh A* với h admissible tối ưu.*\* Gợi ý: mục 4.3, nút `n` trên đường tối ưu có `f(n) ≤ C*` \[6\].
+4. **Chứng minh A\* với h admissible tối ưu.** Gợi ý: mục 4.3, nút `n` trên đường tối ưu có `f(n) ≤ C*` \[6\].
 5. **h\_max admissible, h\_add thì không. Vì sao?** Gợi ý: max ≤ chi phí relaxed tối ưu ≤ chi phí thật; tổng thì đếm trùng hành động dùng chung \[8\].
 6. **h\_FF khác h\_add ở đâu?** Gợi ý: đếm hành động trong một kế hoạch relaxed cụ thể, mỗi hành động một lần, không giả định fact độc lập \[9\].
-7. **Tại sao h(p01) = 4 trong khi kế hoạch tối ưu dài 6?** Gợi ý: mục 5.4, relaxed không xóa `at r0 f1r0` nên không cần quay về.
-8. **Vì sao BFS lại nhanh hơn A* + h\_max trên p06?*\* Gợi ý: mục 5.6, đánh đổi số nút và chi phí mỗi nút.
-9. **Vì sao GBFS nhanh nhưng kế hoạch dài?** Gợi ý: chỉ nhìn h, bỏ qua g; heuristic không admissible còn kéo sai hướng (p05: 30 so với 16).
-10. **Làm sao biết một bài vô nghiệm?** Gợi ý: BFS vét cạn (u01: 53 nút), hoặc heuristic relaxed = ∞ tại gốc.
+7. **Tại sao h\_max(p01) = 7 trong khi kế hoạch tối ưu dài 10?** Gợi ý: mục 5.4, relaxed không xóa `o robot1 kv1` hay `o robot1 bep`, nên không cần đi lại ba bước.
+8. **Vì sao ở p04 A\* + h\_max mở ít nút hơn BFS mà vẫn chậm hơn?** Gợi ý: mục 5.6, đánh đổi số nút và chi phí mỗi nút (7,9 µs/nút so với 170 µs/nút).
+9. **Vì sao GBFS nhanh nhưng kế hoạch dài?** Gợi ý: chỉ nhìn h, bỏ qua g; heuristic không admissible còn kéo sai hướng (p05: GBFS + h\_FF ra 45 bước, tối ưu là 37).
+10. **Làm sao biết một bài vô nghiệm?** Gợi ý: BFS vét cạn rồi báo `unsolvable` (chạy trên domain bị làm sai N4, mục 4.5), hoặc heuristic relaxed = ∞ tại gốc.
 11. **Fast Downward khác planner của nhóm những gì?** Gợi ý: biến đa trị SAS+, causal graph heuristic, preferred operators, C++ \[10\]; LAMA = landmark + h\_FF \[12\].
 12. **Vì sao dùng PDDL mà không code Python riêng?** Gợi ý: bảng mục 8.3.
 
-**Bài tập kiểm tra cuối cùng:** thêm action `use-elevator-with-card` (thang máy cần thẻ), sinh lại p05, chạy cả 4 cấu hình, và giải thích kết quả thay đổi ra sao bằng ngôn ngữ Phần 4–5.
+**Bài tập kiểm tra cuối cùng:** chạy `python -m eval.model_error_experiment --bench nhahang`, rồi giải thích bằng ngôn ngữ Phần 4–5 và 8: vì sao lỗi N1 (`lay-mon` không chiếm ngăn) bị validator bắt, N2 (`xep-ban` bỏ `ban-sach`) và N3 (bỏ `chua-goi`) không bị bắt trên các bài p02–p05, còn N4 (`lau-ban` không tạo `ban-sach`) làm bài vô nghiệm.
 
 ## Tài liệu tham khảo
 

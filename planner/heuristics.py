@@ -268,11 +268,13 @@ class RestaurantHeuristic:
       DB  don-bat   : mỗi bàn còn bát bẩn cần 1 don-bat
       TB  tra-bat   : mỗi chồng bát bẩn (trên bàn hoặc trên khay) cần 1 tra-bat
       LB  lau-ban   : mỗi bàn chưa sạch cần 1 lau-ban
-      N   di        : cận dưới số bước đi (khoảng cách BFS trên đồ thị noi, bỏ qua pin):
-                      1 robot  -> max over "chuỗi điểm phải ghé" của từng việc
+      N   di        : cận dưới số bước đi (khoảng cách BFS trên đồ thị noi, bỏ qua pin).
+                      Mỗi "điểm phải ghé" là một TẬP ô (vd mọi ô sàn kề bàn, vì trên lưới robot
+                      phục vụ được từ mọi phía); khoảng cách tới tập = min theo các ô.
+                      1 robot  -> max over "chuỗi tập phải ghé" của từng việc, chuỗi tính bằng quy hoạch
+                                  động (đường ngắn nhất đi qua lần lượt các tập)
                                   (vd món chưa order: robot -> bàn -> nơi lấy -> bàn);
-                      nhiều robot -> max over điểm phải ghé của robot gần nhất
-                                  (không ghép chuỗi vì các đoạn có thể do robot khác làm).
+                      nhiều robot -> max over tập phải ghé của robot gần nhất.
     Mỗi số hạng đếm một loại action khác nhau nên tổng vẫn <= số action còn lại.
     Bỏ qua sạc pin -> ước lượng thấp khi pin ít (điểm để phân tích lỗi), nhưng không quá.
     """
@@ -281,29 +283,35 @@ class RestaurantHeuristic:
         self.task = task
         adj: dict[str, set[str]] = {}
         nodes = set()
-        self.zone, self.pick, self.owner = {}, {}, {}
-        self.door = self.wash = None
+        zone, pick = {}, {}
+        door, wash = set(), set()
+        self.owner = {}
         for f in task.static:
             if f[0] == "noi":
                 adj.setdefault(f[1], set()).add(f[2])
                 nodes.update(f[1:])
             elif f[0] == "ban-tai":
-                self.zone[f[1]] = f[2]
+                zone.setdefault(f[1], set()).add(f[2])
             elif f[0] == "lay-tai":
-                self.pick[f[1]] = f[2]
+                pick.setdefault(f[1], set()).add(f[2])
             elif f[0] == "mon-cua":
                 self.owner[f[1]] = f[2]
             elif f[0] == "la-cua":
-                self.door = f[1]
+                door.add(f[1])
             elif f[0] == "la-khu-rua":
-                self.wash = f[1]
+                wash.add(f[1])
+        nodes |= {c for s in zone.values() for c in s} | {c for s in pick.values() for c in s} | door | wash
+        self.zone = {b: frozenset(s) for b, s in zone.items()}
+        self.pick = {m: frozenset(s) for m, s in pick.items()}
+        self.door, self.wash = frozenset(door), frozenset(wash)
         self.dist = _bfs_all(adj, nodes)
         self.n_robot = len({o for o, t in task.objects.items() if t == "robot"})
 
     def _d(self, a, b):
-        if a is None or b is None:
-            return 0
         return 0 if a == b else self.dist.get(a, {}).get(b, INF)
+
+    def _dset(self, a, S):
+        return min((self._d(a, x) for x in S), default=0)
 
     def __call__(self, task: Task, state: int) -> float:
         at, seated, guiding, on_tray = {}, {}, {}, {}
@@ -343,26 +351,23 @@ class RestaurantHeuristic:
 
         robots = list(at.values())
         single = self.n_robot == 1
-        d = self._d
-        near = lambda x: min(d(r, x) for r in robots)
+        d, dset = self._d, self._dset
+        all_tables = frozenset(c for b in tables for c in self.zone[b])
 
-        def chain(points):                 # robot -> p1 -> p2 -> ...
-            points = [x for x in points if x is not None]
-            if not points:
+        def chain(sets):                   # robot -> tập 1 -> tập 2 -> ...  (đường ngắn nhất qua các tập)
+            sets = [s for s in sets if s]
+            if not sets:
                 return 0
             if not single:
-                return max(near(x) for x in points)
-            tot, cur = 0, robots[0]
-            for x in points:
-                tot += d(cur, x)
-                cur = x
-            return tot
+                return max(min(dset(r, s) for r in robots) for s in sets)
+            cur = {robots[0]: 0}
+            for s in sets:
+                cur = {x: min(v + d(p, x) for p, v in cur.items()) for x in s}
+            return min(cur.values())
 
-        any_zone = lambda src: min(d(src, self.zone[b]) for b in tables)
         need = [0]
         for m in todo:
-            k = self.owner[m]
-            b = seated.get(k)
+            b = seated.get(self.owner[m])
             z = self.zone[b] if b else None
             if m in on_tray:
                 need.append(chain([z]))
@@ -371,9 +376,9 @@ class RestaurantHeuristic:
             else:
                 need.append(chain([self.pick[m], z]))
         for k in waiting:
-            need.append(chain([self.door]) + (any_zone(self.door) if single else 0))
+            need.append(chain([self.door, all_tables]) if single else chain([self.door]))
         for k, r in guiding.items():
-            need.append(min(d(at[r], self.zone[b]) for b in tables))
+            need.append(dset(at[r], all_tables))
         for b in dirty:
             need.append(chain([self.zone[b], self.wash]))
         for b in wiped_wait:

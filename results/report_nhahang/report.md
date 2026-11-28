@@ -4,92 +4,92 @@
 
 |     |   robot |   bàn |   khách |   món |   ngăn |   goal |   fact |   action ground |
 |:----|--------:|------:|--------:|------:|-------:|-------:|-------:|----------------:|
-| p01 |       1 |     1 |       1 |     1 |      1 |      3 |     38 |             226 |
-| p02 |       1 |     2 |       1 |     2 |      1 |      5 |     46 |             274 |
-| p03 |       1 |     2 |       1 |     2 |      2 |      6 |     53 |             285 |
-| p04 |       1 |     3 |       2 |     2 |      2 |      7 |     62 |             336 |
-| p05 |       1 |     3 |       2 |     4 |      2 |      9 |     72 |             358 |
-| p06 |       1 |     4 |       2 |     4 |      2 |     10 |     71 |             279 |
-| p07 |       1 |     4 |       3 |     6 |      3 |     13 |    103 |             481 |
-| p08 |       1 |     5 |       3 |     6 |      3 |     14 |    105 |             438 |
-| p09 |       2 |     6 |       4 |     8 |      4 |     18 |    182 |            1160 |
-| p10 |       2 |     6 |       4 |    12 |      6 |     24 |    232 |            1408 |
+| p01 |       1 |     1 |       1 |     1 |      1 |      3 |     50 |             525 |
+| p02 |       1 |     2 |       1 |     2 |      1 |      5 |     62 |             914 |
+| p03 |       1 |     2 |       1 |     2 |      2 |      6 |     69 |             946 |
+| p04 |       1 |     3 |       2 |     2 |      2 |      7 |     82 |            1347 |
+| p05 |       1 |     3 |       2 |     4 |      2 |      9 |     92 |            1423 |
+| p06 |       1 |     4 |       2 |     4 |      2 |     10 |     87 |            1045 |
+| p07 |       1 |     4 |       3 |     6 |      3 |     13 |    135 |            2449 |
+| p08 |       1 |     5 |       3 |     6 |      3 |     14 |    131 |            2153 |
+| p09 |       2 |     6 |       4 |     8 |      4 |     18 |    260 |            6982 |
+| p10 |       2 |     6 |       4 |    12 |      6 |     24 |    284 |            5992 |
 
 
 ## Coverage trên 10 bài đầu (p01–p10) — yêu cầu "tỷ lệ giải trên 10 bài"
 
 | planner      |   solved |   problems |   coverage_% |
 |:-------------|---------:|-----------:|-------------:|
-| fd_lama      |        9 |         10 |           90 |
-| gbfs_hff     |        9 |         10 |           90 |
-| gbfs_domain  |        8 |         10 |           80 |
+| fd_lama      |       10 |         10 |          100 |
+| gbfs_domain  |        9 |         10 |           90 |
+| gbfs_hff     |        8 |         10 |           80 |
 | wastar_hff   |        7 |         10 |           70 |
 | astar_domain |        6 |         10 |           60 |
-| bfs          |        6 |         10 |           60 |
-| fd_lmcut     |        6 |         10 |           60 |
+| bfs          |        5 |         10 |           50 |
 | astar_hmax   |        4 |         10 |           40 |
+| fd_lmcut     |        4 |         10 |           40 |
 
 
 ## Coverage trên toàn bộ 10 bài, plan hợp lệ
 
 | planner      |   solved |   problems |   coverage_% |
 |:-------------|---------:|-----------:|-------------:|
-| fd_lama      |        9 |         10 |           90 |
-| gbfs_hff     |        9 |         10 |           90 |
-| gbfs_domain  |        8 |         10 |           80 |
+| fd_lama      |       10 |         10 |          100 |
+| gbfs_domain  |        9 |         10 |           90 |
+| gbfs_hff     |        8 |         10 |           80 |
 | wastar_hff   |        7 |         10 |           70 |
 | astar_domain |        6 |         10 |           60 |
-| bfs          |        6 |         10 |           60 |
-| fd_lmcut     |        6 |         10 |           60 |
+| bfs          |        5 |         10 |           50 |
 | astar_hmax   |        4 |         10 |           40 |
+| fd_lmcut     |        4 |         10 |           40 |
 
 
 ## Thời gian tổng (s) — ô chữ = trạng thái thất bại
 
-| problem   | astar_domain   | astar_hmax   | bfs     | fd_lama   | fd_lmcut   | gbfs_domain   | gbfs_hff   | wastar_hff   |
-|:----------|:---------------|:-------------|:--------|:----------|:-----------|:--------------|:-----------|:-------------|
-| p01       | 0.012          | 0.016        | 0.017   | 0.182     | 0.178      | 0.01          | 0.015      | 0.015        |
-| p02       | 0.012          | 0.065        | 0.016   | 0.168     | 0.169      | 0.011         | 0.015      | 0.015        |
-| p03       | 0.014          | 0.427        | 0.06    | 0.178     | 0.199      | 0.011         | 0.03       | 0.031        |
-| p04       | 0.064          | 2.763        | 0.402   | 0.204     | 0.573      | 0.016         | 0.052      | 0.042        |
-| p05       | 0.587          | timeout      | 6.301   | 0.162     | 5.691      | 0.022         | 0.091      | 0.078        |
-| p06       | 6.225          | timeout      | 19.996  | 0.266     | 19.317     | 0.026         | 0.195      | 4.21         |
-| p07       | timeout        | timeout      | timeout | 0.554     | timeout    | 0.211         | 0.196      | 0.169        |
-| p08       | timeout        | timeout      | timeout | 0.815     | timeout    | 0.358         | 8.855      | timeout      |
-| p09       | timeout        | timeout      | timeout | timeout   | timeout    | timeout       | 5.403      | timeout      |
-| p10       | timeout        | timeout      | timeout | 1.222     | timeout    | timeout       | timeout    | timeout      |
+| problem   | astar_domain   | astar_hmax   | bfs     |   fd_lama | fd_lmcut   | gbfs_domain   | gbfs_hff   | wastar_hff   |
+|:----------|:---------------|:-------------|:--------|----------:|:-----------|:--------------|:-----------|:-------------|
+| p01       | 0.04           | 0.039        | 0.045   |     0.24  | 0.254      | 0.022         | 0.025      | 0.044        |
+| p02       | 0.072          | 0.256        | 0.074   |     0.266 | 0.316      | 0.069         | 0.082      | 0.102        |
+| p03       | 0.057          | 1.652        | 0.184   |     0.201 | 0.466      | 0.113         | 0.182      | 0.165        |
+| p04       | 0.357          | 20.555       | 2.221   |     0.238 | 5.154      | 0.133         | 0.221      | 1.281        |
+| p05       | 1.399          | timeout      | 29.407  |     0.298 | timeout    | 0.127         | 0.138      | 0.498        |
+| p06       | 5.506          | timeout      | timeout |     0.434 | timeout    | 0.09          | 0.212      | 7.303        |
+| p07       | timeout        | timeout      | timeout |     0.404 | timeout    | 0.351         | 5.928      | 25.686       |
+| p08       | timeout        | timeout      | timeout |     0.951 | timeout    | 0.615         | 27.292     | timeout      |
+| p09       | timeout        | timeout      | timeout |     1.994 | timeout    | 26.639        | timeout    | timeout      |
+| p10       | timeout        | timeout      | timeout |     4.684 | timeout    | timeout       | timeout    | timeout      |
 
 
 ## Độ dài plan
 
-| problem   | astar_domain   | astar_hmax   | bfs   | fd_lama   | fd_lmcut   | gbfs_domain   | gbfs_hff   | wastar_hff   |
-|:----------|:---------------|:-------------|:------|:----------|:-----------|:--------------|:-----------|:-------------|
-| p01       | 10.0           | 10.0         | 10.0  | 10.0      | 10.0       | 10.0          | 10.0       | 10.0         |
-| p02       | 18.0           | 18.0         | 18.0  | 18.0      | 18.0       | 18.0          | 18.0       | 18.0         |
-| p03       | 20.0           | 20.0         | 20.0  | 24.0      | 20.0       | 20.0          | 22.0       | 22.0         |
-| p04       | 28.0           | 28.0         | 28.0  | 33.0      | 28.0       | 32.0          | 39.0       | 32.0         |
-| p05       | 37.0           | -            | 37.0  | 39.0      | 37.0       | 39.0          | 45.0       | 38.0         |
-| p06       | 52.0           | -            | 52.0  | 63.0      | 52.0       | 60.0          | 57.0       | 52.0         |
-| p07       | -              | -            | -     | 57.0      | -          | 86.0          | 70.0       | 62.0         |
-| p08       | -              | -            | -     | 127.0     | -          | 110.0         | 104.0      | -            |
-| p09       | -              | -            | -     | -         | -          | -             | 129.0      | -            |
-| p10       | -              | -            | -     | 137.0     | -          | -             | -          | -            |
+| problem   | astar_domain   | astar_hmax   | bfs   |   fd_lama | fd_lmcut   | gbfs_domain   | gbfs_hff   | wastar_hff   |
+|:----------|:---------------|:-------------|:------|----------:|:-----------|:--------------|:-----------|:-------------|
+| p01       | 8.0            | 8.0          | 8.0   |         8 | 8.0        | 8.0           | 8.0        | 8.0          |
+| p02       | 19.0           | 19.0         | 19.0  |        25 | 19.0       | 19.0          | 25.0       | 19.0         |
+| p03       | 24.0           | 24.0         | 24.0  |        25 | 24.0       | 29.0          | 27.0       | 27.0         |
+| p04       | 36.0           | 36.0         | 36.0  |        36 | 36.0       | 41.0          | 40.0       | 36.0         |
+| p05       | 42.0           | -            | 42.0  |        46 | -          | 53.0          | 49.0       | 49.0         |
+| p06       | 46.0           | -            | -     |        50 | -          | 48.0          | 50.0       | 50.0         |
+| p07       | -              | -            | -     |        69 | -          | 78.0          | 96.0       | 69.0         |
+| p08       | -              | -            | -     |        92 | -          | 88.0          | 107.0      | -            |
+| p09       | -              | -            | -     |       145 | -          | 116.0         | -          | -            |
+| p10       | -              | -            | -     |       163 | -          | -             | -          | -            |
 
 
 ## Số node mở rộng
 
-| problem   | astar_domain   | astar_hmax   | bfs       | fd_lama   | fd_lmcut   | gbfs_domain   | gbfs_hff   | wastar_hff   |
-|:----------|:---------------|:-------------|:----------|:----------|:-----------|:--------------|:-----------|:-------------|
-| p01       | 10.0           | 16.0         | 97.0      | 17.0      | 14.0       | 10.0          | 11.0       | 11.0         |
-| p02       | 58.0           | 396.0        | 1216.0    | 40.0      | 118.0      | 35.0          | 21.0       | 21.0         |
-| p03       | 114.0          | 2300.0       | 6945.0    | 53.0      | 281.0      | 60.0          | 99.0       | 101.0        |
-| p04       | 1549.0         | 16125.0      | 49197.0   | 715.0     | 3101.0     | 137.0         | 201.0      | 130.0        |
-| p05       | 13977.0        | -            | 639443.0  | 94.0      | 43053.0    | 298.0         | 181.0      | 206.0        |
-| p06       | 170687.0       | -            | 1677507.0 | 11393.0   | 285308.0   | 599.0         | 1128.0     | 20365.0      |
-| p07       | -              | -            | -         | 18966.0   | -          | 2673.0        | 228.0      | 452.0        |
-| p08       | -              | -            | -         | 42570.0   | -          | 10930.0       | 35495.0    | -            |
-| p09       | -              | -            | -         | -         | -          | -             | 3736.0     | -            |
-| p10       | -              | -            | -         | 41592.0   | -          | -             | -          | -            |
+| problem   | astar_domain   | astar_hmax   | bfs       |   fd_lama | fd_lmcut   | gbfs_domain   | gbfs_hff   | wastar_hff   |
+|:----------|:---------------|:-------------|:----------|----------:|:-----------|:--------------|:-----------|:-------------|
+| p01       | 8.0            | 8.0          | 46.0      |        11 | 9.0        | 8.0           | 8.0        | 8.0          |
+| p02       | 51.0           | 362.0        | 1414.0    |        53 | 123.0      | 49.0          | 38.0       | 67.0         |
+| p03       | 351.0          | 4133.0       | 13045.0   |        55 | 851.0      | 362.0         | 344.0      | 166.0        |
+| p04       | 4561.0         | 39213.0      | 132708.0  |       140 | 11460.0    | 696.0         | 183.0      | 1182.0       |
+| p05       | 11720.0        | -            | 1631095.0 |      1510 | -          | 977.0         | 76.0       | 408.0        |
+| p06       | 68141.0        | -            | -         |     10031 | -          | 487.0         | 158.0      | 8742.0       |
+| p07       | -              | -            | -         |      2746 | -          | 2484.0        | 2015.0     | 8433.0       |
+| p08       | -              | -            | -         |     17822 | -          | 2384.0        | 22899.0    | -            |
+| p09       | -              | -            | -         |     21913 | -          | 325624.0      | -          | -            |
+| p10       | -              | -            | -         |     53895 | -          | -             | -          | -            |
 
 
 ## Chất lượng plan (độ dài tốt nhất / độ dài planner, 1.0 = tốt nhất)
@@ -100,28 +100,28 @@
 | astar_hmax   |     1     |
 | bfs          |     1     |
 | fd_lmcut     |     1     |
-| wastar_hff   |     0.954 |
-| fd_lama      |     0.919 |
-| gbfs_domain  |     0.912 |
-| gbfs_hff     |     0.908 |
+| wastar_hff   |     0.952 |
+| fd_lama      |     0.931 |
+| gbfs_domain  |     0.927 |
+| gbfs_hff     |     0.858 |
 
 
 ## So sánh với baseline Fast Downward
 
 | planner      | baseline   |   bài chung |   Δ độ dài TB (bước) |   số bài dài hơn baseline |   thời gian / baseline (median) |
 |:-------------|:-----------|------------:|---------------------:|--------------------------:|--------------------------------:|
-| astar_domain | fd_lmcut   |           6 |                 0    |                         0 |                            0.09 |
-| astar_hmax   | fd_lmcut   |           4 |                 0    |                         0 |                            1.27 |
-| bfs          | fd_lmcut   |           6 |                 0    |                         0 |                            0.5  |
-| gbfs_domain  | fd_lmcut   |           6 |                 2.33 |                         3 |                            0.04 |
-| gbfs_hff     | fd_lmcut   |           6 |                 4.33 |                         4 |                            0.09 |
-| wastar_hff   | fd_lmcut   |           6 |                 1.17 |                         3 |                            0.09 |
-| astar_domain | fd_lama    |           6 |                -3.67 |                         0 |                            0.2  |
-| astar_hmax   | fd_lama    |           4 |                -2.25 |                         0 |                            1.39 |
-| bfs          | fd_lama    |           6 |                -3.67 |                         0 |                            1.15 |
-| gbfs_domain  | fd_lama    |           8 |                 0.5  |                         1 |                            0.09 |
-| gbfs_hff     | fd_lama    |           8 |                -0.75 |                         3 |                            0.3  |
-| wastar_hff   | fd_lama    |           7 |                -1.43 |                         1 |                            0.2  |
+| astar_domain | fd_lmcut   |           4 |                 0    |                         0 |                            0.14 |
+| astar_hmax   | fd_lmcut   |           4 |                 0    |                         0 |                            2.18 |
+| bfs          | fd_lmcut   |           4 |                 0    |                         0 |                            0.31 |
+| gbfs_domain  | fd_lmcut   |           4 |                 2.5  |                         2 |                            0.15 |
+| gbfs_hff     | fd_lmcut   |           4 |                 3.25 |                         3 |                            0.18 |
+| wastar_hff   | fd_lmcut   |           4 |                 0.75 |                         1 |                            0.28 |
+| astar_domain | fd_lama    |           6 |                -2.5  |                         0 |                            0.89 |
+| astar_hmax   | fd_lama    |           4 |                -1.75 |                         0 |                            4.59 |
+| bfs          | fd_lama    |           5 |                -2.2  |                         0 |                            0.91 |
+| gbfs_domain  | fd_lama    |           9 |                -1.78 |                         4 |                            0.56 |
+| gbfs_hff     | fd_lama    |           8 |                 6.38 |                         5 |                            0.7  |
+| wastar_hff   | fd_lama    |           7 |                -0.14 |                         2 |                            1.67 |
 
 
 Δ độ dài > 0 = kế hoạch dài hơn baseline; so với `fd_lmcut` (tối ưu) thì Δ = 0 nghĩa là planner tự cài cũng ra kế hoạch tối ưu.
@@ -130,29 +130,31 @@
 
 | bài   | planner      | trạng thái   |   số nút đã mở | nguyên nhân nghi ngờ                                                                   |
 |:------|:-------------|:-------------|---------------:|:---------------------------------------------------------------------------------------|
-| p07   | astar_domain | timeout      | 457800         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
-| p08   | astar_domain | timeout      | 547400         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
-| p09   | astar_domain | timeout      | 211600         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
-| p10   | astar_domain | timeout      | 114800         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
-| p05   | astar_hmax   | timeout      | 150000         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
-| p06   | astar_hmax   | timeout      | 200600         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
-| p07   | astar_hmax   | timeout      |  78600         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
-| p08   | astar_hmax   | timeout      |  88800         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
-| p09   | astar_hmax   | timeout      |  23800         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
-| p10   | astar_hmax   | timeout      |  17400         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
-| p07   | bfs          | timeout      |      1.971e+06 | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
-| p08   | bfs          | timeout      |      1.997e+06 | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
-| p09   | bfs          | timeout      |      1.542e+06 | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
-| p10   | bfs          | timeout      | 708000         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
-| p09   | fd_lama      | timeout      |    nan         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
+| p07   | astar_domain | timeout      | 230600         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
+| p08   | astar_domain | timeout      | 203600         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
+| p09   | astar_domain | timeout      | 119000         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
+| p10   | astar_domain | timeout      |  83400         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
+| p05   | astar_hmax   | timeout      |  36200         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
+| p06   | astar_hmax   | timeout      |  64600         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
+| p07   | astar_hmax   | timeout      |  26200         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
+| p08   | astar_hmax   | timeout      |  20800         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
+| p09   | astar_hmax   | timeout      |   7000         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
+| p10   | astar_hmax   | timeout      |   4200         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
+| p06   | bfs          | timeout      |      1.518e+06 | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
+| p07   | bfs          | timeout      |      1.061e+06 | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
+| p08   | bfs          | timeout      | 831000         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
+| p09   | bfs          | timeout      | 831000         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
+| p10   | bfs          | timeout      | 287000         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
+| p05   | fd_lmcut     | timeout      |    nan         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
+| p06   | fd_lmcut     | timeout      |    nan         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
 | p07   | fd_lmcut     | timeout      |    nan         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
 | p08   | fd_lmcut     | timeout      |    nan         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
 | p09   | fd_lmcut     | timeout      |    nan         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
 | p10   | fd_lmcut     | timeout      |    nan         | không gian trạng thái quá lớn cho tìm kiếm TỐI ƯU (chỉ planner không tối ưu giải được) |
-| p09   | gbfs_domain  | timeout      | 695200         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
-| p10   | gbfs_domain  | timeout      | 515400         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
-| p10   | gbfs_hff     | timeout      |  15000         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
-| p08   | wastar_hff   | timeout      |  98800         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
-| p09   | wastar_hff   | timeout      |  13800         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
-| p10   | wastar_hff   | timeout      |  14200         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
+| p10   | gbfs_domain  | timeout      | 267400         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
+| p09   | gbfs_hff     | timeout      |   1600         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
+| p10   | gbfs_hff     | timeout      |   1800         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
+| p08   | wastar_hff   | timeout      |   8600         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
+| p09   | wastar_hff   | timeout      |   2000         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
+| p10   | wastar_hff   | timeout      |   2200         | thiếu heuristic đủ tốt (planner cùng loại khác giải được bài này)                      |
 

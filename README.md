@@ -16,6 +16,16 @@ Khó ở chỗ khay chỉ có vài ngăn, và mỗi ngăn chứa *hoặc* một 
 - nên lau bàn nào trước để còn bàn xếp khách;
 - lúc nào thì phải về sạc.
 
+Nhà hàng là một **lưới ô vuông, mỗi ô chứa đúng một vật** (tường, sàn, cửa, bàn, bếp, quầy bar, khu rửa, trạm sạc), giống cách biểu diễn của Sokoban, VisitAll và Overcooked-AI. Robot đi từng ô sàn và tương tác với vật ở ô kề bên:
+
+```
+##B######
+D.......K      # tường  . sàn  D cửa  T bàn  K bếp
+#.T.T.T.#      B quầy bar  S khu rửa  C trạm sạc
+#.......S
+######C##
+```
+
 Bài toán: **tìm chuỗi hành động ngắn nhất để mọi món đã được phục vụ, mọi bàn sạch và khay trống.**
 
 Hướng giải là lập kế hoạch dựa trên tri thức:
@@ -28,7 +38,7 @@ Hướng giải là lập kế hoạch dựa trên tri thức:
 | Yêu cầu | Đáp ứng |
 |---|---|
 | Domain ≥ 8 hành động có tiền điều kiện, hiệu ứng | `nhahang/domain.pddl`: **10 hành động**: di, don-khach, xep-ban, nhan-order, lay-mon, phuc-vu, don-bat, tra-bat, lau-ban, sac-pin |
-| ≥ 10 problem tăng dần | `nhahang/problems/p01…p10`, sinh bằng `nhahang/gen_problem.py` (seed cố định). Từ 1 bàn – 1 món tới 6 bàn – 12 món – 2 robot |
+| ≥ 10 problem tăng dần | `nhahang/problems/p01…p10`, sinh bằng `nhahang/gen_problem.py` (seed cố định). Lưới từ 5×5 tới 7×9; từ 1 bàn – 1 món tới 6 bàn – 12 món – 2 robot |
 | Tự cài thuật toán tìm kiếm | `planner/`: BFS, A*, Weighted A*, GBFS. Heuristic: h_max, h_add, h_FF và **heuristic riêng miền nhà hàng** (admissible) |
 | Sinh kế hoạch tối ưu | BFS, A* + h_max, A* + heuristic riêng miền. Test xác nhận độ dài bằng BFS |
 | So sánh Fast Downward | `fd_lama` và `fd_lmcut`, chạy qua gói pip `up-fast-downward` (không cần Docker) |
@@ -42,18 +52,19 @@ Số bài giải được trên 10:
 
 | Cấu hình | Giải được | Kế hoạch |
 |---|---|---|
-| Fast Downward LAMA (baseline) | 9/10 | không tối ưu |
-| GBFS + h_FF (tự cài) | 9/10 | không tối ưu |
-| GBFS + heuristic riêng miền | 8/10 | không tối ưu |
+| Fast Downward LAMA (baseline) | 10/10 | không tối ưu |
+| GBFS + heuristic riêng miền | 9/10 | không tối ưu |
+| GBFS + h_FF (tự cài) | 8/10 | không tối ưu |
 | WA* + h_FF | 7/10 | gần tối ưu |
 | **A* + heuristic riêng miền** | **6/10** | **tối ưu** |
-| Fast Downward A* + LM-cut (baseline) | 6/10 | tối ưu |
-| BFS | 6/10 | tối ưu |
+| BFS | 5/10 | tối ưu |
+| Fast Downward A* + LM-cut (baseline) | 4/10 | tối ưu |
 | A* + h_max | 4/10 | tối ưu |
 
 So sánh với Fast Downward:
-- A* + heuristic riêng miền cho kế hoạch **dài đúng bằng** Fast Downward LM-cut.
-- Số nút phải mở ít hơn BFS khoảng 10–60 lần và ít hơn LM-cut 1,4–3,1 lần. Ví dụ bài p06: 170 nghìn nút, so với 1,68 triệu nút của BFS.
+- Ở nhóm tối ưu, A* + heuristic riêng miền giải tới p06, **nhiều hơn LM-cut** (dừng ở p04), và cho kế hoạch dài đúng bằng LM-cut ở mọi bài cả hai cùng giải.
+- Số nút phải mở ít hơn BFS 28–140 lần và ít hơn LM-cut khoảng 2,4 lần. Ví dụ bài p04: 4 561 nút, so với 11 460 của LM-cut và 132 708 của BFS.
+- Ở nhóm nhanh, GBFS + heuristic riêng miền giải 9/10, cho kế hoạch ngắn hơn LAMA ở p08, p09; chỉ LAMA giải được p10.
 - Mọi kế hoạch tìm được đều qua bộ kiểm chứng.
 
 ## Cấu trúc thư mục
@@ -65,6 +76,10 @@ nhahang/                     domain tự thiết kế
   problems/p01..p10.pddl       10 bài tăng dần
   README.md                    thiết kế chi tiết từng hành động
 hoc_mo_hinh_hoa_nhahang/     bài tập: bản mini 3 hành động để tự học mô hình hoá
+web/                         demo giao diện miền nhà hàng (FastAPI + HTML/JS), mở bằng scripts\3_demo_nhahang.bat
+assets/icons/                icon SVG dùng trong demo
+demo_app.py                  demo giao diện riêng cho benchmark Rovers
+scripts/                     file .bat đánh số theo thứ tự dùng (1 → 4)
 planner/                     động cơ suy diễn tự cài đặt
   pddl_parser.py               đọc PDDL
   grounding.py                 thay biến bằng đối tượng, trạng thái = bitmask
@@ -83,7 +98,7 @@ De6_Bao_cao_PDDL_Robot_Nha_Hang.docx   báo cáo
 ## Cài đặt (Windows, Python 3.10+)
 
 ```bat
-setup_venv.bat               :: tạo .venv, cài thư viện, chạy test
+scripts\1_setup_venv.bat     :: tạo .venv, cài thư viện, chạy test
 .venv\Scripts\activate       :: mỗi lần mở terminal mới
 ```
 
@@ -98,11 +113,17 @@ python -m planner.plan nhahang\domain.pddl nhahang\problems\p05.pddl --search as
 python nhahang\gen_problem.py --ladder nhahang\problems
 
 :: toàn bộ thực nghiệm (nhà hàng, Rovers, Barman, mô hình sai) -> results\
-run_all.bat
+scripts\2_run_all.bat
 
 :: test
 python -m pytest -q
+
+:: demo giao diện (mở trình duyệt)
+scripts\3_demo_nhahang.bat   :: nhà hàng, http://localhost:8000
+scripts\4_demo_rovers.bat    :: Rovers,   http://localhost:8502
 ```
+
+Hai demo là hai chương trình độc lập, có thể chạy cùng lúc. Demo nhà hàng là một trang: chọn bài và thuật toán, bấm chạy, rồi xem robot thực hiện kế hoạch trên sơ đồ lưới (phím ← → đi từng bước, Space để phát). Demo Rovers giữ nguyên cho benchmark chuẩn.
 
 ## Benchmark chuẩn dùng để kiểm chứng bộ giải
 

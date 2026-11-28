@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot phục vụ nhà hàng · PDDL</title>
+<link rel="icon" href="/icons/robot.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="/icons/robot.svg" alt=""><div><b>Robot phục vụ nhà hàng</b><span>Lập kế hoạch tự động bằng PDDL</span></div></div>
+  <div class="toolbar">
+    <label>Bài toán<select id="sim-prob"></select></label>
+    <label class="wide">Thuật toán<select id="sim-cfg"></select></label>
+    <label><span>Giới hạn thời gian: <b id="sim-to-v">30</b> s</span><input id="sim-to" type="range" min="5" max="120" value="30"></label>
+    <button id="sim-run" class="btn primary">▶ Chạy planner</button>
+  </div>
+</header>
+
+<main>
+  <div id="pinfo" class="pinfo"></div>
+  <div class="sim">
+    <div class="sim-main">
+      <div class="card">
+        <div class="caption"><span id="cap-step" class="pill">Bước 0/0</span><span id="cap-text">Trạng thái ban đầu</span>
+          <span id="sim-stats" class="sstats"></span></div>
+        <div id="board" class="board-wrap"></div>
+        <div class="player">
+          <button id="b-first" title="Về đầu (Home)">⏮</button>
+          <button id="b-prev" title="Lùi (←)">◀</button>
+          <button id="b-play" class="play" title="Phát / dừng (Space)">▶</button>
+          <button id="b-next" title="Tiến (→)">▶|</button>
+          <button id="b-last" title="Về cuối (End)">⏭</button>
+          <input id="b-slider" type="range" min="0" max="0" value="0">
+          <select id="b-speed"><option value="1200">Chậm</option><option value="700" selected>Vừa</option><option value="350">Nhanh</option></select>
+        </div>
+        <div class="legend">
+          <span><i style="border:3px solid #40c057"></i>bàn trống, sạch</span><span><i style="border:3px solid #fab005"></i>có khách</span>
+          <span><i style="border:3px solid #fa5252"></i>còn bát bẩn</span><span><i style="border:3px solid #fd7e14"></i>đã dọn, chưa lau</span>
+          <span><i class="ring"></i>ô vừa hành động</span>
+        </div>
+      </div>
+      <div class="two">
+        <div class="card"><h3>Robot</h3><div id="robots"></div>
+          <h3>Mục tiêu <span id="goal-count" class="muted"></span></h3><div class="pbar"><div id="goal-bar"></div></div><div id="goals"></div></div>
+        <div class="card"><h3>Món / order</h3><div class="tbl-wrap"><table id="orders"></table></div></div>
+      </div>
+    </div>
+
+    <aside class="card plan">
+      <h3>Kế hoạch</h3>
+      <ol id="plan-list" class="plan-list"><li class="muted">Bấm <b>Chạy planner</b> để tìm kế hoạch.</li></ol>
+      <button id="dl-plan" class="btn small" disabled>Tải kế hoạch (.plan)</button>
+    </aside>
+  </div>
+</main>
+
+<div id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

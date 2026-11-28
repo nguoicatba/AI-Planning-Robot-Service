@@ -11,7 +11,7 @@ from planner.plan import solve
 ROOT = Path(__file__).resolve().parents[1] / "nhahang"
 DOMAIN = str(ROOT / "domain.pddl")
 PROBS = sorted((ROOT / "problems").glob("p*.pddl"))
-OPT = {"p01": 10, "p02": 18, "p03": 20, "p04": 28}   # độ dài tối ưu (BFS)
+OPT = {"p01": 8, "p02": 19, "p03": 24, "p04": 36}   # độ dài tối ưu (A* + heuristic admissible, khớp BFS)
 
 
 def test_domain_10_actions_with_pre_and_effect():

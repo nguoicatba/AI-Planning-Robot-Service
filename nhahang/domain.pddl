@@ -4,6 +4,7 @@
 ;;   -> phục vụ ; bàn khách cũ: dọn bát -> trả bát ở khu rửa -> lau bàn.
 ;; Robot có khay nhiều ngăn (mỗi ngăn chứa 1 món HOẶC 1 chồng bát bẩn)
 ;; và pin có mức (mỗi bước đi tốn 1 mức, về trạm sạc để nạp đầy).
+;; Bản đồ là lưới ô vuông: mỗi `cho` là một ô sàn, robot tương tác với vật ở ô kề bên.
 ;; Mức trừu tượng: bỏ điều hướng chi tiết, tránh người, giao tiếp với khách.
 ;; =====================================================================
 (define (domain robot-nha-hang)
@@ -12,12 +13,12 @@
 
   (:predicates
     ;; --- tĩnh (bản đồ, cấu hình) ---
-    (noi ?c1 ?c2 - cho)                 ; hai chỗ kề nhau
-    (la-cua ?c - cho)                   ; cửa ra vào (đón khách)
-    (la-khu-rua ?c - cho)               ; khu rửa bát
-    (la-tram-sac ?c - cho)              ; trạm sạc
-    (ban-tai ?b - ban ?c - cho)         ; bàn b nằm ở khu c
-    (lay-tai ?m - mon ?c - cho)         ; món m lấy ở bếp hoặc quầy bar
+    (noi ?c1 ?c2 - cho)                 ; hai ô sàn kề nhau (4 hướng)
+    (la-cua ?c - cho)                   ; ô sát cửa ra vào (đón khách)
+    (la-khu-rua ?c - cho)               ; ô sát khu rửa bát
+    (la-tram-sac ?c - cho)              ; ô sát trạm sạc
+    (ban-tai ?b - ban ?c - cho)         ; ô c sát bàn b (phục vụ bàn từ ô này)
+    (lay-tai ?m - mon ?c - cho)         ; ô c sát bếp/quầy bar nơi lấy món m
     (mon-cua ?m - mon ?k - khach)       ; món m do khách k gọi
     (ngan-cua ?n - ngan ?r - robot)     ; ngăn khay thuộc robot nào
     (giam ?l1 ?l2 - muc-pin)            ; l2 = l1 - 1
