@@ -33,13 +33,9 @@ DOMAIN = ROOT / "domain" / "domain.pddl"
 PROB_DIR = ROOT / "problems"
 
 CONFIGS = {
-    "BFS (tối ưu, không heuristic)": ("bfs", "hff", 1.0),
-    "A* + h_max (tối ưu)": ("astar", "hmax", 1.0),
-    "A* + heuristic riêng miền (tối ưu)": ("astar", "domain", 1.0),
-    "A* + h_FF": ("astar", "hff", 1.0),
-    "Weighted A* (w=2) + h_FF": ("wastar", "hff", 2.0),
-    "GBFS + h_FF": ("gbfs", "hff", 1.0),
-    "GBFS + heuristic riêng miền": ("gbfs", "domain", 1.0),
+    "BFS (tối ưu, không heuristic)": "bfs",
+    "A* + heuristic riêng miền (tối ưu)": "astar",
+    "GBFS + heuristic riêng miền (nhanh)": "gbfs",
 }
 ROVER_COLORS = ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#46f0f0", "#f032e6"]
 
@@ -72,8 +68,8 @@ def problem_info(path: str):
 
 
 @st.cache_data(show_spinner=False, max_entries=64)
-def run_planner(path: str, search: str, h: str, w: float, timeout: float):
-    return solve(str(DOMAIN), path, search, h, w, timeout)
+def run_planner(path: str, search: str, timeout: float):
+    return solve(str(DOMAIN), path, search, "domain", timeout)
 
 
 def simulate(task, plan):
@@ -175,7 +171,7 @@ def rover_table(task, facts):
 
 # ------------------------------------------------------------------ giao diện
 st.title("🤖 Đề tài 6 — Lập kế hoạch tự động bằng PDDL (Rovers, IPC 2023)")
-st.caption("Planner tự cài đặt: parser → grounding → BFS / A* / WA* / GBFS + heuristic → kiểm chứng kế hoạch")
+st.caption("Planner tự cài đặt: parser → grounding → BFS / A* / GBFS + heuristic riêng miền → kiểm chứng kế hoạch")
 
 probs = list_problems()
 with st.sidebar:
@@ -194,12 +190,12 @@ tab1, tab2, tab3 = st.tabs(["① Giải & mô phỏng", "② So sánh thuật to
 # ---------------------------------------------------------------- tab 1
 with tab1:
     c1, c2 = st.columns([2, 1])
-    cfg = c1.selectbox("Thuật toán", list(CONFIGS), index=2)
+    cfg = c1.selectbox("Thuật toán", list(CONFIGS), index=1)
     run = c2.button("▶ Chạy planner", type="primary", width="stretch")
     if run:
-        search, h, w = CONFIGS[cfg]
+        search = CONFIGS[cfg]
         with st.spinner(f"Đang tìm kế hoạch ({cfg})…"):
-            st.session_state["res"] = (pname, cfg, run_planner(ppath, search, h, w, float(timeout)))
+            st.session_state["res"] = (pname, cfg, run_planner(ppath, search, float(timeout)))
         st.session_state["step"] = 0
     if "res" in st.session_state and st.session_state["res"][0] == pname:
         _, cfg_used, r = st.session_state["res"]
@@ -233,20 +229,18 @@ with tab1:
                                    "\n".join(f"({a})" for a in r["plan"]) + "\n", file_name=f"{pname}.plan")
         else:
             st.warning("Không tìm được kế hoạch trong giới hạn. Đây là ca cho phần phân tích lỗi: "
-                       "thử heuristic mạnh hơn hoặc thuật toán không tối ưu (WA*, GBFS).")
+                       "thử thuật toán không tối ưu (GBFS).")
     else:
         st.info("Chọn bài toán và thuật toán rồi bấm **▶ Chạy planner**.")
 
 # ---------------------------------------------------------------- tab 2
 with tab2:
     chosen = st.multiselect("Các cấu hình cần so sánh", list(CONFIGS),
-                            default=["BFS (tối ưu, không heuristic)", "A* + h_max (tối ưu)",
-                                     "A* + heuristic riêng miền (tối ưu)", "GBFS + h_FF"])
+                            default=list(CONFIGS))
     if st.button("▶ Chạy so sánh", type="primary"):
         rows, bar = [], st.progress(0.0)
         for i, name in enumerate(chosen):
-            s, h, w = CONFIGS[name]
-            r = run_planner(ppath, s, h, w, float(timeout))
+            r = run_planner(ppath, CONFIGS[name], float(timeout))
             rows.append({"cấu hình": name, "trạng thái": r["status"], "độ dài": r["plan_length"],
                          "số nút mở rộng": r["expanded"], "thời gian (s)": r["total_time"],
                          "h(s0)": r["h_init"], "hợp lệ": r["valid"]})
@@ -267,7 +261,7 @@ with tab2:
             best = ok["độ dài"].min(); ax.axvline(best, ls="--", c="k", lw=1)
             ax.set_xlabel("Độ dài kế hoạch (vạch đứt = ngắn nhất)")
             fig.tight_layout(); g2.pyplot(fig, clear_figure=True)
-        st.caption("Cấu hình tối ưu (BFS, A* + h_max, A* + riêng miền) phải cho cùng độ dài; "
+        st.caption("Cấu hình tối ưu (BFS, A* + heuristic riêng miền) phải cho cùng độ dài; "
                    "heuristic tốt thể hiện ở số nút mở rộng ít hơn.")
 
 # ---------------------------------------------------------------- tab 3

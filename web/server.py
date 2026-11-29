@@ -34,10 +34,6 @@ STATIC = Path(__file__).resolve().parent / "static"
 CONFIGS = {
     "astar_domain": ("A* + heuristic riêng miền", "tối ưu"),
     "bfs": ("BFS (không heuristic)", "tối ưu"),
-    "astar_hmax": ("A* + h_max", "tối ưu"),
-    "astar_hff": ("A* + h_FF", "không bảo đảm tối ưu"),
-    "wastar_hff": ("Weighted A* (w=2) + h_FF", "≤ 2 × tối ưu"),
-    "gbfs_hff": ("GBFS + h_FF", "nhanh, không tối ưu"),
     "gbfs_domain": ("GBFS + heuristic riêng miền", "nhanh, không tối ưu"),
     "fd_lmcut": ("Fast Downward A* + LM-cut", "baseline, tối ưu"),
     "fd_lama": ("Fast Downward LAMA", "baseline, nhanh"),
@@ -72,15 +68,8 @@ def read_grid(text: str) -> list[str]:
 
 
 def dish_source(grid: list[str], stat) -> dict:
-    """Món lấy ở bếp hay quầy bar: xem ô lấy món (lay-tai) nằm cạnh ô K hay ô B."""
-    def kind(cell):
-        _, r, c = cell.split("-")
-        r, c = int(r), int(c)
-        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-            if 0 <= r + dr < len(grid) and 0 <= c + dc < len(grid[0]) and grid[r + dr][c + dc] in "KB":
-                return "quay-bar" if grid[r + dr][c + dc] == "B" else "bep"
-        return "bep"
-    return {f[1]: kind(f[2]) for f in stat if f[0] == "lay-tai"}
+    """Món lấy ở bếp hay quầy bar: đọc thẳng vị từ tĩnh (do-an m) / (do-uong m)."""
+    return {f[1]: ("quay-bar" if f[0] == "do-uong" else "bep") for f in stat if f[0] in ("do-an", "do-uong")}
 
 
 def problem_data(name: str) -> dict:

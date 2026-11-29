@@ -1,9 +1,9 @@
 """CLI chạy planner tự cài.
 
 Ví dụ:
-  python -m planner.plan domain/domain.pddl problems/p03.pddl --search astar --h hff
-  python -m planner.plan domain/domain.pddl problems/p03.pddl --search gbfs --h domain -o plan.txt
-  python -m planner.plan domain/domain.pddl problems/p03.pddl --search bfs
+  python -m planner.plan nhahang/domain.pddl nhahang/problems/p03.pddl --search astar
+  python -m planner.plan nhahang/domain.pddl nhahang/problems/p03.pddl --search gbfs -o plan.txt
+  python -m planner.plan nhahang/domain.pddl nhahang/problems/p03.pddl --search bfs
 """
 from __future__ import annotations
 
@@ -18,8 +18,7 @@ from .search import best_first, bfs
 from .validate import validate_plan
 
 
-def solve(domain_path, problem_path, search="astar", heuristic="hff",
-          weight=1.0, timeout=300.0):
+def solve(domain_path, problem_path, search="astar", heuristic="domain", timeout=300.0):
     t0 = time.perf_counter()
     dom, prob = parse_domain(domain_path), parse_problem(problem_path)
     task = ground(dom, prob)
@@ -28,9 +27,7 @@ def solve(domain_path, problem_path, search="astar", heuristic="hff",
         res = bfs(task, timeout=timeout - t_ground)
     else:
         h = make_heuristic(heuristic, task)
-        mode = "gbfs" if search == "gbfs" else "astar"
-        w = weight if search == "wastar" else 1.0
-        res = best_first(task, h, mode=mode, weight=w, timeout=timeout - t_ground)
+        res = best_first(task, h, mode=search, timeout=timeout - t_ground)
     valid, msg = (validate_plan(dom, prob, res.plan) if res.status == "solved"
                   else (False, "no plan"))
     return {
@@ -47,14 +44,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("domain")
     ap.add_argument("problem")
-    ap.add_argument("--search", default="astar", choices=["bfs", "astar", "wastar", "gbfs"])
-    ap.add_argument("--h", default="hff",
-                    choices=["blind", "goalcount", "hmax", "hadd", "hff", "domain"])
-    ap.add_argument("--w", type=float, default=2.0, help="trọng số cho wastar")
+    ap.add_argument("--search", default="astar", choices=["bfs", "astar", "gbfs"])
     ap.add_argument("--timeout", type=float, default=300)
     ap.add_argument("-o", "--out", help="ghi plan ra file (định dạng IPC, đọc được bằng VAL)")
     a = ap.parse_args()
-    r = solve(a.domain, a.problem, a.search, a.h, a.w, a.timeout)
+    r = solve(a.domain, a.problem, a.search, "domain", a.timeout)
     if a.out and r["plan"]:
         with open(a.out, "w", encoding="utf-8") as f:
             f.write("\n".join(f"({s})" for s in r["plan"]) + "\n")

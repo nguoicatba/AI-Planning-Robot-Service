@@ -1,101 +1,17 @@
-"""Heuristic cho tìm kiếm trạng thái.
+"""Heuristic riêng miền cho A* và GBFS (chấp nhận được).
 
-- h_blind : 0 nếu là goal, ngược lại 1           (admissible)
-- h_goalcount: số goal chưa đạt                   (không admissible khi 1 action đạt nhiều goal; ở miền này admissible)
-- h_max   : relaxed, chi phí = max precondition   (admissible)
-- h_add   : relaxed, chi phí = tổng precondition  (không admissible, thông tin tốt)
-- h_ff    : độ dài relaxed plan trích từ best supporter của h_add (không admissible)
-- h_domain: heuristic riêng miền (RoversHeuristic cho Rovers, RestaurantHeuristic cho robot-nha-hang)
+- RestaurantHeuristic: miền robot-nha-hang (đề tài)
+- RoversHeuristic    : miền Rovers IPC 2023 (benchmark kiểm chứng bộ giải)
+
+Các heuristic tổng quát h_max, h_add, h_FF chỉ được trình bày ở phần lý thuyết, không cài đặt.
 """
 from __future__ import annotations
 
-import heapq
 from collections import deque
 
 from .grounding import Task
 
 INF = float("inf")
-
-
-def h_blind(task: Task, state: int) -> float:
-    return 0 if task.is_goal(state) else 1
-
-
-def h_goalcount(task: Task, state: int) -> float:
-    return sum(1 for g in task.goal_ids if not (state >> g) & 1)
-
-
-class RelaxedHeuristic:
-    """Tính h_max / h_add / h_ff bằng Dijkstra tổng quát trên bài toán relaxed."""
-
-    def __init__(self, task: Task, mode: str = "add"):
-        assert mode in ("max", "add", "ff")
-        self.task, self.mode = task, mode
-        n = len(task.facts)
-        self.pre_of = [[] for _ in range(n)]   # fact -> action có fact trong pre
-        for aid, a in enumerate(task.actions):
-            for p in a.pre_ids:
-                self.pre_of[p].append(aid)
-        self.no_pre = [aid for aid, a in enumerate(task.actions) if not a.pre_ids]
-
-    def __call__(self, task: Task, state: int) -> float:
-        t = self.task
-        n = len(t.facts)
-        cost = [INF] * n
-        supporter = [-1] * n
-        unsat = [len(a.pre_ids) for a in t.actions]
-        acc = [0.0] * len(t.actions)
-        pq = []
-        s = state
-        while s:
-            low = s & -s
-            f = low.bit_length() - 1
-            s ^= low
-            cost[f] = 0
-            heapq.heappush(pq, (0, f))
-        for aid in self.no_pre:
-            self._fire(aid, 0, cost, supporter, pq)
-        goals_left = {g for g in t.goal_ids if cost[g] > 0}
-        is_max = self.mode == "max"
-        while pq and goals_left:
-            c, f = heapq.heappop(pq)
-            if c > cost[f]:
-                continue
-            goals_left.discard(f)
-            for aid in self.pre_of[f]:
-                acc[aid] = max(acc[aid], c) if is_max else acc[aid] + c
-                unsat[aid] -= 1
-                if unsat[aid] == 0:
-                    self._fire(aid, acc[aid], cost, supporter, pq)
-        if any(cost[g] == INF for g in t.goal_ids):
-            return INF
-        if self.mode == "max":
-            return max((cost[g] for g in t.goal_ids), default=0)
-        if self.mode == "add":
-            return sum(cost[g] for g in t.goal_ids)
-        # FF: trích relaxed plan
-        plan, stack = set(), [g for g in t.goal_ids if cost[g] > 0]
-        seen = set()
-        while stack:
-            f = stack.pop()
-            if f in seen:
-                continue
-            seen.add(f)
-            aid = supporter[f]
-            if aid < 0 or aid in plan:
-                continue
-            plan.add(aid)
-            stack.extend(p for p in t.actions[aid].pre_ids if cost[p] > 0)
-        return sum(t.actions[a].cost for a in plan)
-
-    def _fire(self, aid, base, cost, supporter, pq):
-        a = self.task.actions[aid]
-        new = base + a.cost
-        for f in a.add_ids:
-            if new < cost[f]:
-                cost[f] = new
-                supporter[f] = aid
-                heapq.heappush(pq, (new, f))
 
 
 def _bfs_all(adj: dict, nodes) -> dict:
@@ -261,7 +177,7 @@ class RestaurantHeuristic:
     h(s) = (số action "việc" còn bắt buộc, đếm theo từng loại action) + N
 
       PV  phuc-vu   : mỗi món chưa phục vụ cần đúng 1 phuc-vu
-      LM  lay-mon   : mỗi món chưa phục vụ và chưa nằm trên khay cần 1 lay-mon
+      LM  lay-do-an / lay-do-uong : mỗi món chưa phục vụ và chưa nằm trên khay cần 1 hành động lấy món
       NO  nhan-order: mỗi món còn chua-goi cần 1 nhan-order
       DK  don-khach : mỗi khách còn đợi ở cửa cần 1 don-khach
       XB  xep-ban   : mỗi khách chưa ngồi cần 1 xep-ban
@@ -284,7 +200,7 @@ class RestaurantHeuristic:
         adj: dict[str, set[str]] = {}
         nodes = set()
         zone, pick = {}, {}
-        door, wash = set(), set()
+        door, wash, kitchen, bar, kind = set(), set(), set(), set(), {}
         self.owner = {}
         for f in task.static:
             if f[0] == "noi":
@@ -292,14 +208,20 @@ class RestaurantHeuristic:
                 nodes.update(f[1:])
             elif f[0] == "ban-tai":
                 zone.setdefault(f[1], set()).add(f[2])
-            elif f[0] == "lay-tai":
-                pick.setdefault(f[1], set()).add(f[2])
+            elif f[0] == "la-bep":
+                kitchen.add(f[1])
+            elif f[0] == "la-quay-bar":
+                bar.add(f[1])
+            elif f[0] in ("do-an", "do-uong"):
+                kind[f[1]] = f[0]
             elif f[0] == "mon-cua":
                 self.owner[f[1]] = f[2]
             elif f[0] == "la-cua":
                 door.add(f[1])
             elif f[0] == "la-khu-rua":
                 wash.add(f[1])
+        # món lấy ở đâu: đồ ăn -> ô kề bếp, đồ uống -> ô kề quầy bar
+        pick = {m: (kitchen if k == "do-an" else bar) for m, k in kind.items()}
         nodes |= {c for s in zone.values() for c in s} | {c for s in pick.values() for c in s} | door | wash
         self.zone = {b: frozenset(s) for b, s in zone.items()}
         self.pick = {m: frozenset(s) for m, s in pick.items()}
@@ -390,18 +312,12 @@ class RestaurantHeuristic:
 
 
 def make_heuristic(name: str, task: Task):
-    if name == "blind":
-        return h_blind
-    if name == "goalcount":
-        return h_goalcount
-    if name in ("hmax", "hadd", "hff"):
-        return RelaxedHeuristic(task, {"hmax": "max", "hadd": "add", "hff": "ff"}[name])
-    if name == "domain":
-        # tự nhận miền: Rovers có predicate tĩnh can_traverse, robot-nha-hang có lay-tai
-        if any(f[0] == "can_traverse" for f in task.static):
-            return RoversHeuristic(task)
-        if any(f[0] == "lay-tai" for f in task.static):
-            return RestaurantHeuristic(task)
-        raise ValueError("Heuristic riêng miền chỉ có cho Rovers và robot-nha-hang; "
-                         "với domain khác dùng hmax / hadd / hff")
-    raise ValueError(f"Heuristic không hỗ trợ: {name}")
+    """Chỉ có một loại heuristic: 'domain' (tự nhận miền)."""
+    if name != "domain":
+        raise ValueError(f"Heuristic không hỗ trợ: {name} (chỉ có 'domain')")
+    # Rovers có predicate tĩnh can_traverse, robot-nha-hang có la-bep
+    if any(f[0] == "can_traverse" for f in task.static):
+        return RoversHeuristic(task)
+    if any(f[0] == "la-bep" for f in task.static):
+        return RestaurantHeuristic(task)
+    raise ValueError("Heuristic riêng miền chỉ có cho robot-nha-hang và Rovers")

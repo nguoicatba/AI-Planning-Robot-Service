@@ -6,3 +6,5 @@ results/*.csv
 results/report/
 sas_plan*
 *.plan
+# file khoa tam cua Word/PowerPoint khi dang mo
+~$*

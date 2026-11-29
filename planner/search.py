@@ -1,4 +1,9 @@
-"""Các thuật toán tìm kiếm tự cài đặt: BFS, A*, Weighted A*, Greedy Best-First."""
+"""Ba thuật toán tìm kiếm tự cài đặt, cùng một khung chọn nút:
+
+- BFS  : chọn nút nông nhất (chỉ dùng g), không heuristic, tối ưu.
+- A*   : f = g + h, tối ưu khi h chấp nhận được.
+- GBFS : f = h, tham lam, nhanh nhưng không bảo đảm tối ưu.
+"""
 from __future__ import annotations
 
 import heapq
@@ -66,9 +71,9 @@ def bfs(task: Task, timeout: float = 300, max_nodes: int = 5_000_000) -> SearchR
     return res
 
 
-def best_first(task: Task, h, mode: str = "astar", weight: float = 1.0,
+def best_first(task: Task, h, mode: str = "astar",
                timeout: float = 300, max_nodes: int = 5_000_000) -> SearchResult:
-    """mode='astar': f=g+w*h ; mode='gbfs': f=h (tie-break theo g)."""
+    """mode='astar': f = g + h ; mode='gbfs': f = h (hoà thì ưu tiên h nhỏ)."""
     t0 = time.perf_counter()
     res = SearchResult("unsolvable")
     h0 = h(task, task.init)
@@ -80,7 +85,7 @@ def best_first(task: Task, h, mode: str = "astar", weight: float = 1.0,
     parent = {task.init: None}
     closed = set()
     counter = 0
-    f0 = h0 if mode == "gbfs" else weight * h0
+    f0 = h0
     open_ = [(f0, h0, counter, task.init)]
     while open_:
         _, _, _, s = heapq.heappop(open_)
@@ -110,7 +115,7 @@ def best_first(task: Task, h, mode: str = "astar", weight: float = 1.0,
                 if ht == INF:
                     continue
                 counter += 1
-                f = ht if mode == "gbfs" else ng + weight * ht
+                f = ht if mode == "gbfs" else ng + ht
                 heapq.heappush(open_, (f, ht, counter, t))
         if len(g) > max_nodes:
             res.status = "node_limit"

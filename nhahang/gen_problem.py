@@ -17,7 +17,8 @@ Chuyển sang PDDL (domain giữ nguyên):
   - (noi a b)  : hai ô sàn kề nhau theo 4 hướng (giống `connected` của VisitAll)
   - robot tương tác với vật ở ô KỀ BÊN, nên:
       (ban-tai ban b)   với mọi ô sàn kề bàn b       (phục vụ được từ mọi phía)
-      (lay-tai mon c)   với mọi ô sàn kề bếp (đồ ăn) hoặc kề quầy bar (đồ uống)
+      (la-bep c), (la-quay-bar c)  với mọi ô sàn kề bếp K / kề quầy bar B
+      (do-an m) hoặc (do-uong m)    loại món: đồ ăn lấy ở bếp, đồ uống lấy ở quầy bar
       (la-cua c), (la-khu-rua c), (la-tram-sac c): ô sàn kề cửa / khu rửa / trạm sạc
 Bàn được đánh số ban1, ban2, ... theo thứ tự đọc (trái → phải, trên → dưới).
 Bản đồ được ghi lại ở đầu file problem (dòng ';; |') để demo vẽ đúng từng ô.
@@ -85,20 +86,27 @@ def gen(ban, khach, mon, ngan, ban_ban, pin, robot, do_uong, seed, name=None, gr
     ngans = {r: [f"ngan{i}-{j}" for j in range(1, ngan + 1)] for i, r in enumerate(robots, 1)}
     khachs = [f"khach{i}" for i in range(1, khach + 1)]
     levels = [f"l{i}" for i in range(pin + 1)]
-    start = adj_of("K")                                # robot xuất phát cạnh bếp
+    # robot xuất phát cạnh bếp, mỗi robot một ô riêng (ô gần bếp nhất còn trống)
+    kr, kc = things["K"][0]
+    start = adj_of("K") + [cell(*p) for p in sorted(floor, key=lambda p: (abs(p[0] - kr) + abs(p[1] - kc), p))
+                           if cell(*p) not in adj_of("K")]
+    occupied = set(start[:robot])
 
     init, mons = [], []
+    init += [f"(trong {cell(r, c)})" for r, c in floor if cell(r, c) not in occupied]   # ô không có robot
     for r, c in floor:
         for p in near(r, c):
             init.append(f"(noi {cell(r, c)} {cell(*p)})")
     init += [f"(la-cua {x})" for x in adj_of("D")]
+    init += [f"(la-bep {x})" for x in adj_of("K")]
+    init += [f"(la-quay-bar {x})" for x in adj_of("B")]
     init += [f"(la-khu-rua {x})" for x in adj_of("S")]
     init += [f"(la-tram-sac {x})" for x in adj_of("C")]
     for lo, hi in zip(levels, levels[1:]):
         init.append(f"(giam {hi} {lo})")
     init.append(f"(pin-day {levels[-1]})")
     for i, rb in enumerate(robots):
-        init += [f"(o {rb} {start[i % len(start)]})", f"(pin {rb} {levels[-1]})", f"(ranh-tay {rb})"]
+        init += [f"(o {rb} {start[i]})", f"(pin {rb} {levels[-1]})", f"(ranh-tay {rb})"]
         for n in ngans[rb]:
             init += [f"(ngan-cua {n} {rb})", f"(ngan-trong {n})"]
     dirty = set(rnd.sample(bans, ban_ban))
@@ -112,7 +120,7 @@ def gen(ban, khach, mon, ngan, ban_ban, pin, robot, do_uong, seed, name=None, gr
             m = f"mon-{k}-{j}"
             mons.append(m)
             src = "B" if rnd.random() < do_uong and things.get("B") else "K"
-            init += [f"(mon-cua {m} {k})", f"(chua-goi {m})"] + [f"(lay-tai {m} {x})" for x in adj_of(src)]
+            init += [f"(mon-cua {m} {k})", f"(chua-goi {m})", f"({'do-uong' if src == 'B' else 'do-an'} {m})"]
 
     goal = ([f"(da-phuc-vu {m})" for m in mons] + [f"(ban-sach {b})" for b in bans]
             + [f"(ngan-trong {n})" for rb in robots for n in ngans[rb]])

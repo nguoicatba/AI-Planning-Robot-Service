@@ -123,7 +123,7 @@ def main():
 
     # ---- bảng 7: bài thất bại + nguyên nhân nghi ngờ (cần rà lại bằng tay)
     best_exp = g[g["solved_ok"]].groupby("problem")["expanded"].min()
-    optimal = {"bfs", "astar_blind", "astar_hmax", "astar_domain", "fd_lmcut"}
+    optimal = {"bfs", "astar_domain", "fd_lmcut"}
     solved_by = g[g["solved_ok"]].groupby("problem")["planner"].apply(set).to_dict()
     fail_rows = []
     for _, r in g[~g["solved_ok"]].iterrows():

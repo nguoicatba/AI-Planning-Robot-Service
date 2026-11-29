@@ -5,58 +5,81 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Robot phục vụ nhà hàng · PDDL</title>
 <link rel="icon" href="/icons/robot.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="/icons/robot.svg" alt=""><div><b>Robot phục vụ nhà hàng</b><span>Lập kế hoạch tự động bằng PDDL</span></div></div>
+  <div class="brand">
+    <img src="/icons/robot.svg" alt="">
+    <div><b>Robot phục vụ nhà hàng</b><span>Lập kế hoạch tự động bằng PDDL</span></div>
+  </div>
   <div class="toolbar">
     <label>Bài toán<select id="sim-prob"></select></label>
     <label class="wide">Thuật toán<select id="sim-cfg"></select></label>
-    <label><span>Giới hạn thời gian: <b id="sim-to-v">30</b> s</span><input id="sim-to" type="range" min="5" max="120" value="30"></label>
-    <button id="sim-run" class="btn primary">▶ Chạy planner</button>
+    <label class="range"><span>Giới hạn <b id="sim-to-v">30</b> giây</span><input id="sim-to" type="range" min="5" max="120" value="30"></label>
+    <button id="sim-run" class="btn primary">Chạy planner</button>
   </div>
 </header>
 
-<main>
-  <div id="pinfo" class="pinfo"></div>
-  <div class="sim">
-    <div class="sim-main">
-      <div class="card">
-        <div class="caption"><span id="cap-step" class="pill">Bước 0/0</span><span id="cap-text">Trạng thái ban đầu</span>
-          <span id="sim-stats" class="sstats"></span></div>
-        <div id="board" class="board-wrap"></div>
-        <div class="player">
-          <button id="b-first" title="Về đầu (Home)">⏮</button>
-          <button id="b-prev" title="Lùi (←)">◀</button>
-          <button id="b-play" class="play" title="Phát / dừng (Space)">▶</button>
-          <button id="b-next" title="Tiến (→)">▶|</button>
-          <button id="b-last" title="Về cuối (End)">⏭</button>
-          <input id="b-slider" type="range" min="0" max="0" value="0">
-          <select id="b-speed"><option value="1200">Chậm</option><option value="700" selected>Vừa</option><option value="350">Nhanh</option></select>
-        </div>
-        <div class="legend">
-          <span><i style="border:3px solid #40c057"></i>bàn trống, sạch</span><span><i style="border:3px solid #fab005"></i>có khách</span>
-          <span><i style="border:3px solid #fa5252"></i>còn bát bẩn</span><span><i style="border:3px solid #fd7e14"></i>đã dọn, chưa lau</span>
-          <span><i class="ring"></i>ô vừa hành động</span>
-        </div>
+<main class="app">
+  <section class="stage">
+    <div class="now">
+      <div class="step"><span>Bước</span><b id="cap-step">0</b><small id="cap-total">/ 0</small></div>
+      <div class="act" id="cap-act">
+        <div class="act-ic" id="cap-ic"></div>
+        <div class="act-txt"><b id="cap-text">Trạng thái ban đầu</b><span id="cap-sub">Chọn bài toán, thuật toán rồi bấm Chạy planner.</span></div>
       </div>
-      <div class="two">
-        <div class="card"><h3>Robot</h3><div id="robots"></div>
-          <h3>Mục tiêu <span id="goal-count" class="muted"></span></h3><div class="pbar"><div id="goal-bar"></div></div><div id="goals"></div></div>
-        <div class="card"><h3>Món / order</h3><div class="tbl-wrap"><table id="orders"></table></div></div>
-      </div>
+      <div class="stats" id="sim-stats"></div>
     </div>
 
-    <aside class="card plan">
-      <h3>Kế hoạch</h3>
-      <ol id="plan-list" class="plan-list"><li class="muted">Bấm <b>Chạy planner</b> để tìm kế hoạch.</li></ol>
-      <button id="dl-plan" class="btn small" disabled>Tải kế hoạch (.plan)</button>
-    </aside>
-  </div>
+    <div id="board" class="board-wrap"></div>
+
+    <div class="transport">
+      <div class="buttons">
+        <button id="b-first" title="Về đầu (Home)" aria-label="Về đầu">⏮</button>
+        <button id="b-prev" title="Lùi một bước (←)" aria-label="Lùi">◀</button>
+        <button id="b-play" class="play" title="Phát / dừng (Space)" aria-label="Phát">▶</button>
+        <button id="b-next" title="Tiến một bước (→)" aria-label="Tiến">▶</button>
+        <button id="b-last" title="Về cuối (End)" aria-label="Về cuối">⏭</button>
+      </div>
+      <div class="timeline-box">
+        <div id="timeline" class="timeline" title="Bấm để nhảy tới bước"><div class="tl-empty">Chưa có kế hoạch</div></div>
+        <div class="tl-legend">
+          <span><i class="g-serve"></i>Phục vụ khách</span><span><i class="g-clean"></i>Dọn bàn</span><span><i class="g-move"></i>Di chuyển</span><span><i class="g-power"></i>Sạc pin</span>
+        </div>
+      </div>
+      <select id="b-speed" aria-label="Tốc độ phát"><option value="1200">Chậm</option><option value="700" selected>Vừa</option><option value="350">Nhanh</option></select>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="panel">
+      <h2>Robot</h2>
+      <div id="robots"></div>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Chọn bảng">
+      <button role="tab" data-tab="prog" aria-selected="true">Tiến độ</button>
+      <button role="tab" data-tab="plan" aria-selected="false">Kế hoạch</button>
+    </div>
+    <section class="panel" id="pn-prog">
+      <h2>Tiến độ <span id="goal-count"></span></h2>
+      <div class="progress"><div id="goal-bar"></div></div>
+      <div id="tables" class="tables"></div>
+      <div id="orders" class="orders"></div>
+    </section>
+
+    <section class="panel plan" id="pn-plan">
+      <h2>Kế hoạch <button id="dl-plan" class="link" disabled>Tải .plan</button></h2>
+      <ol id="plan-list" class="plan-list"><li class="muted">Bấm Chạy planner để tìm kế hoạch.</li></ol>
+    </section>
+  </aside>
 </main>
 
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 <script src="/static/app.js"></script>
 </body>
 </html>

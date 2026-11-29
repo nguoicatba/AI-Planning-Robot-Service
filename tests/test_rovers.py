@@ -34,10 +34,9 @@ def test_problem_set_size_and_growth():
     assert sizes[-1] > 10 * sizes[0]
 
 
-@pytest.mark.parametrize("search,h", [("bfs", None), ("astar", "hmax"), ("astar", "hff"),
-                                      ("gbfs", "hff"), ("astar", "domain"), ("gbfs", "domain")])
-def test_small_problem_solved_and_valid(search, h):
-    r = solve(DOMAIN, SMALL["p01"], search, h or "hff", timeout=30)
+@pytest.mark.parametrize("search", ["bfs", "astar", "gbfs"])
+def test_small_problem_solved_and_valid(search):
+    r = solve(DOMAIN, SMALL["p01"], search, timeout=30)
     assert r["status"] == "solved" and r["valid"]
 
 
@@ -53,7 +52,7 @@ def test_domain_heuristic_admissible_and_optimal(name):
 
 def test_optimal_planners_agree():
     a = solve(DOMAIN, SMALL["p04"], "bfs", timeout=60)["plan_length"]
-    b = solve(DOMAIN, SMALL["p04"], "astar", "hmax", timeout=60)["plan_length"]
+    b = solve(DOMAIN, SMALL["p04"], "astar", "domain", timeout=60)["plan_length"]
     assert a == b
 
 

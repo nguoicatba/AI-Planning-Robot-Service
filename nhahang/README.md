@@ -1,6 +1,6 @@
 # Domain tự thiết kế: robot dịch vụ nhà hàng (`robot-nha-hang`)
 
-Đây là phần **biểu diễn tri thức** do nhóm tự làm cho Đề 6. Rovers (IPC 2023) và Barman (IPC 2011) giữ vai trò benchmark chuẩn để kiểm chứng bộ giải.
+Đây là phần **biểu diễn tri thức** do nhóm tự làm cho Đề 6. Rovers (IPC 2023) giữ vai trò benchmark chuẩn để kiểm chứng bộ giải.
 
 ## 1. Bài toán bằng lời
 
@@ -39,36 +39,41 @@ Robot đứng trên ô sàn, mỗi lần `di` sang một ô kề theo 4 hướng
 
 | Nhóm | Predicate | Ý nghĩa |
 |---|---|---|
-| Tĩnh | `noi`, `la-cua`, `la-khu-rua`, `la-tram-sac` | Bản đồ: ô sàn kề nhau; ô sát cửa / khu rửa / trạm sạc |
-| Tĩnh | `ban-tai ?b ?c`, `lay-tai ?m ?c`, `mon-cua ?m ?k`, `ngan-cua ?n ?r` | Ô sàn nào sát bàn (phục vụ được từ đó), ô nào sát chỗ lấy món (bếp/bar), món của khách nào, ngăn của robot nào |
+| Tĩnh | `noi`, `la-cua`, `la-bep`, `la-quay-bar`, `la-khu-rua`, `la-tram-sac` | Bản đồ: ô sàn kề nhau; ô sát cửa / bếp / quầy bar / khu rửa / trạm sạc |
+| Tĩnh | `ban-tai ?b ?c`, `mon-cua ?m ?k`, `ngan-cua ?n ?r` | Ô sàn nào sát bàn (phục vụ được từ đó), món của khách nào, ngăn của robot nào |
+| Tĩnh | `do-an ?m`, `do-uong ?m` | Loại món: đồ ăn lấy ở bếp, đồ uống lấy ở quầy bar |
 | Tĩnh | `giam ?l1 ?l2`, `pin-day ?l` | Thang mức pin |
 | Thay đổi | `o`, `pin`, `ranh-tay`, `dang-dan` | Trạng thái robot |
+| Thay đổi | `trong` | Ô sàn không có robot (mỗi ô tối đa 1 robot) |
 | Thay đổi | `khach-cho`, `khach-ngoi` | Trạng thái khách |
 | Thay đổi | `ban-trong`, `ban-sach`, `co-bat-ban`, `da-don` | Trạng thái bàn |
 | Thay đổi | `chua-goi`, `da-goi`, `mon-tren`, `da-phuc-vu` | Trạng thái món |
 | Thay đổi | `ngan-trong`, `bat-ban-tren` | Trạng thái khay |
 
-## 3. Mười hành động
+## 3. Mười một hành động
 
 | # | Hành động | Cần gì (precondition) | Thành đúng | Hết đúng |
 |---|---|---|---|---|
-| 1 | `di` | ở ô A, A kề ô B, pin mức l, l giảm được | ở B, pin l−1 | ở A, pin l |
+| 1 | `di` | ở ô A, A kề ô B, **B trống**, pin mức l, l giảm được | ở B, pin l−1, A trống | ở A, pin l, B trống |
 | 2 | `don-khach` | ở ô sát cửa, khách đang chờ, rảnh tay | đang dẫn khách | khách chờ, rảnh tay |
 | 3 | `xep-ban` | ở ô sát bàn, đang dẫn khách, bàn trống **và** sạch | khách ngồi bàn, rảnh tay | đang dẫn, bàn trống |
 | 4 | `nhan-order` | ở ô sát bàn, khách ngồi bàn, món của khách, món chưa gọi | món đã gọi | món chưa gọi |
-| 5 | `lay-mon` | ở ô sát chỗ lấy món (bếp/bar), món đã gọi, ngăn trống | món trên ngăn | ngăn trống, đã gọi |
-| 6 | `phuc-vu` | ở ô sát bàn, khách ngồi bàn, món của khách nằm trên ngăn | món đã phục vụ, ngăn trống | món trên ngăn |
-| 7 | `don-bat` | ở ô sát bàn, bàn có bát bẩn, ngăn trống | bát bẩn trên ngăn, bàn đã dọn | bàn có bát bẩn, ngăn trống |
-| 8 | `tra-bat` | ở ô sát khu rửa, ngăn chứa bát bẩn | ngăn trống | bát bẩn trên ngăn |
-| 9 | `lau-ban` | ở ô sát bàn, bàn đã dọn | bàn sạch | bàn đã dọn |
-| 10 | `sac-pin` | ở ô sát trạm sạc, pin mức l | pin đầy | pin l |
+| 5 | `lay-do-an` | ở ô sát bếp, món là đồ ăn, đã gọi, ngăn trống | món trên ngăn | ngăn trống, đã gọi |
+| 6 | `lay-do-uong` | ở ô sát quầy bar, món là đồ uống, đã gọi, ngăn trống | món trên ngăn | ngăn trống, đã gọi |
+| 7 | `phuc-vu` | ở ô sát bàn, khách ngồi bàn, món của khách nằm trên ngăn | món đã phục vụ, ngăn trống | món trên ngăn |
+| 8 | `don-bat` | ở ô sát bàn, bàn có bát bẩn, ngăn trống | bát bẩn trên ngăn, bàn đã dọn | bàn có bát bẩn, ngăn trống |
+| 9 | `tra-bat` | ở ô sát khu rửa, ngăn chứa bát bẩn | ngăn trống | bát bẩn trên ngăn |
+| 10 | `lau-ban` | ở ô sát bàn, bàn đã dọn | bàn sạch | bàn đã dọn |
+| 11 | `sac-pin` | ở ô sát trạm sạc, pin mức l | pin đầy | pin l |
+
+**Hai ràng buộc chung:** (1) trừ `di` và `xep-ban`, mọi hành động đều cần `ranh-tay`, nên khi đang dẫn khách robot chỉ được đi và xếp bàn; (2) `di` chỉ vào ô `trong`, nên hai robot không đứng chung ô hay đi xuyên qua nhau. Cả hai được thêm sau khi xem kế hoạch trên demo: trước đó ở p06 robot vừa dẫn khách vừa đi sạc pin, trả bát.
 
 Chuỗi phụ thuộc giữa các hành động:
 - `don-bat → tra-bat` và `don-bat → lau-ban → xep-ban`: bàn bẩn phải dọn, lau xong mới xếp được khách.
-- `don-khach → xep-ban → nhan-order → lay-mon → phuc-vu`.
+- `don-khach → xep-ban → nhan-order → lay-do-an | lay-do-uong → phuc-vu`.
 - `di` ↔ `sac-pin`.
 
-**Lỗi mô hình đã tự phát hiện khi thiết kế:** ban đầu `nhan-order` chỉ thêm `da-goi`, không có `chua-goi`. Vì `lay-mon` xoá `da-goi`, robot có thể *order lại cùng một món* và lấy ra lần thứ hai. Đã sửa bằng predicate `chua-goi`, bị xoá khi order. Đây là ví dụ thật cho mục "phân tích lỗi do mô hình PDDL sai".
+**Lỗi mô hình đã tự phát hiện khi thiết kế:** ban đầu `nhan-order` chỉ thêm `da-goi`, không có `chua-goi`. Vì `lay-do-an`/`lay-do-uong` xoá `da-goi`, robot có thể *order lại cùng một món* và lấy ra lần thứ hai. Đã sửa bằng predicate `chua-goi`, bị xoá khi order. Đây là ví dụ thật cho mục "phân tích lỗi do mô hình PDDL sai".
 
 ## 4. Bộ 10 bài toán (sinh bằng `gen_problem.py`, seed = số thứ tự bài)
 
@@ -77,7 +82,8 @@ python nhahang/gen_problem.py --ladder nhahang/problems
 ```
 Bộ sinh dựng bản đồ ký tự theo số bàn (1 hàng bàn nếu ≤ 3 bàn, 2 hàng nếu nhiều hơn, luôn có lối đi giữa các bàn), rồi chuyển sang PDDL:
 - mỗi ô `.` → một đối tượng `cho` tên `o-<hàng>-<cột>`; `noi` nối hai ô sàn kề nhau theo 4 hướng (như `connected` của VisitAll);
-- `ban-tai`, `lay-tai`, `la-cua`, `la-khu-rua`, `la-tram-sac` → các ô sàn kề bàn / bếp hoặc bar / cửa / khu rửa / trạm sạc.
+- `ban-tai`, `la-bep`, `la-quay-bar`, `la-cua`, `la-khu-rua`, `la-tram-sac` → các ô sàn kề bàn / bếp / quầy bar / cửa / khu rửa / trạm sạc;
+- mỗi món là `do-an` (≈ 70%) hoặc `do-uong` (≈ 30%, tham số `--do-uong`).
 
 Bản đồ được ghi ở đầu mỗi file problem (dòng `;; |`) để demo vẽ đúng từng ô. Robot xuất phát ở ô sát bếp, pin đầy. Domain **không đổi** khi đổi bản đồ.
 
@@ -103,7 +109,7 @@ Bản đồ được ghi ở đầu mỗi file problem (dòng `;; |`) để demo
 | Số hạng | Hành động | Đếm gì |
 |---|---|---|
 | PV | phuc-vu | món chưa phục vụ |
-| LM | lay-mon | món chưa phục vụ và chưa lên khay |
+| LM | lay-do-an, lay-do-uong | món chưa phục vụ và chưa lên khay |
 | NO | nhan-order | món chưa gọi |
 | DK | don-khach | khách còn chờ |
 | XB | xep-ban | khách chưa ngồi |

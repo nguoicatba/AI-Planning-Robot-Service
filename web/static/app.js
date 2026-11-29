@@ -6,20 +6,19 @@ const PLACES = {
   cua: ["door", "Cửa"], bep: ["kitchen", "Bếp"], "quay-bar": ["bar", "Quầy bar"],
   "khu-rua": ["sink", "Khu rửa"], "tram-sac": ["charger", "Trạm sạc"],
 };
-const GROUPS = {
-  serve: ["Phục vụ khách", "#e8590c"], clean: ["Dọn bàn", "#c2255c"], move: ["Di chuyển & pin", "#1c7ed6"],
-};
+const GROUPS = { serve: "Phục vụ khách", clean: "Dọn bàn", move: "Di chuyển", power: "Sạc pin" };
 const ACTIONS = [
   ["di", "corridor", "move", "Đi", "Sang chỗ kề bên nếu còn pin.", "pin giảm 1 mức"],
   ["don-khach", "guest", "serve", "Đón khách", "Ở cửa, khách đang chờ, robot rảnh tay.", "robot dẫn khách"],
   ["xep-ban", "table", "serve", "Xếp bàn", "Đang dẫn khách, bàn trống và sạch.", "khách ngồi vào bàn"],
   ["nhan-order", "guest", "serve", "Nhận order", "Ở bàn có khách, món chưa gọi.", "món đã gọi"],
-  ["lay-mon", "kitchen", "serve", "Lấy món", "Ở bếp/bar, món đã gọi, khay còn ngăn trống.", "món lên khay"],
+  ["lay-do-an", "kitchen", "serve", "Lấy đồ ăn", "Ở ô kề bếp, đồ ăn đã gọi, khay còn ngăn trống.", "món lên khay"],
+  ["lay-do-uong", "bar", "serve", "Lấy đồ uống", "Ở ô kề quầy bar, đồ uống đã gọi, khay còn ngăn trống.", "món lên khay"],
   ["phuc-vu", "dish", "serve", "Phục vụ", "Ở bàn của khách, món đang trên khay.", "món đã phục vụ, ngăn trống"],
   ["don-bat", "dirty", "clean", "Dọn bát", "Bàn còn bát bẩn, khay còn ngăn trống.", "bát bẩn lên khay"],
   ["tra-bat", "sink", "clean", "Trả bát", "Ở khu rửa, khay có bát bẩn.", "ngăn khay trống lại"],
   ["lau-ban", "table", "clean", "Lau bàn", "Bàn đã dọn bát.", "bàn sạch, đón khách mới"],
-  ["sac-pin", "charger", "move", "Sạc pin", "Ở trạm sạc.", "pin đầy"],
+  ["sac-pin", "charger", "power", "Sạc pin", "Ở trạm sạc.", "pin đầy"],
 ];
 const ACT = Object.fromEntries(ACTIONS.map(a => [a[0], { icon: a[1], group: a[2], label: a[3] }]));
 
@@ -44,7 +43,24 @@ async function problem(name) { return cache[name] ??= await api("/api/problem/" 
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 3500); }
 
 /* ------------------------------------------------------------------ mô tả hành động */
-const cellName = s => { const m = /^o-(\d+)-(\d+)$/.exec(s); return m ? `ô (${m[1]},${m[2]})` : s; };
+const cellName = s => {
+  let m;
+  if ((m = /^o-(\d+)-(\d+)$/.exec(s))) return `ô (${m[1]},${m[2]})`;
+  if ((m = /^mon-khach(\d+)-(\d+)$/.exec(s))) return `món ${m[1]}.${m[2]}`;
+  if ((m = /^ngan\d+-(\d+)$/.exec(s))) return `ngăn ${m[1]}`;
+  if ((m = /^khach(\d+)$/.exec(s))) return `khách ${m[1]}`;
+  if ((m = /^ban(\d+)$/.exec(s))) return `bàn ${m[1]}`;
+  return s;
+};
+const sv = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">${d}</svg>`;
+const IC = {
+  first: sv('<rect x="5" y="5" width="2.6" height="14" rx="1"/><path d="M19 5v14L9 12z"/>'),
+  prev: sv('<path d="M16 5v14L6 12z"/>'),
+  play: sv('<path d="M7 4.5v15L19.5 12z"/>'),
+  pause: sv('<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'),
+  next: sv('<path d="M8 5v14l10-7z"/>'),
+  last: sv('<path d="M5 5v14l10-7z"/><rect x="16.4" y="5" width="2.6" height="14" rx="1"/>'),
+};
 function describe(a) {
   const [n, ...p] = a.split(" ").map(cellName);
   switch (n) {
@@ -52,7 +68,8 @@ function describe(a) {
     case "don-khach": return `${p[0]} đón ${p[1]} ở cửa`;
     case "xep-ban": return `${p[0]} xếp ${p[1]} vào ${p[2]}`;
     case "nhan-order": return `${p[0]} nhận order ${p[1]} của ${p[2]}`;
-    case "lay-mon": return `${p[0]} lấy ${p[1]} lên ${p[2]} ở ${p[3]}`;
+    case "lay-do-an": return `${p[0]} lấy đồ ăn ${p[1]} ở bếp lên ${p[2]}`;
+    case "lay-do-uong": return `${p[0]} lấy đồ uống ${p[1]} ở quầy bar lên ${p[2]}`;
     case "phuc-vu": return `${p[0]} phục vụ ${p[1]} cho ${p[3]} tại ${p[4]}`;
     case "don-bat": return `${p[0]} dọn bát ở ${p[1]} lên ${p[2]}`;
     case "tra-bat": return `${p[0]} trả bát từ ${p[1]} ở khu rửa`;
@@ -63,7 +80,7 @@ function describe(a) {
 }
 function actPlace(a) {
   const [n, ...p] = a.split(" ");
-  const i = { di: 2, "don-khach": 2, "xep-ban": 3, "nhan-order": 4, "lay-mon": 3, "phuc-vu": 5, "don-bat": 3, "tra-bat": 2, "lau-ban": 2, "sac-pin": 1 }[n];
+  const i = { di: 2, "don-khach": 2, "xep-ban": 3, "nhan-order": 4, "lay-do-an": 3, "lay-do-uong": 3, "phuc-vu": 5, "don-bat": 3, "tra-bat": 2, "lau-ban": 2, "sac-pin": 1 }[n];
   return i == null ? null : p[i];
 }
 function actTable(a) {
@@ -133,6 +150,7 @@ function staticGrid(P, W, H, OX) {
   // nhãn toạ độ cột / hàng như bàn cờ
   g[0].split("").forEach((_, c) => s += `<text x="${OX + c * TS + TS / 2}" y="${H - 6}" class="coord">${c}</text>`);
   g.forEach((_, r) => s += `<text x="${OX + g[0].length * TS + 10}" y="${r * TS + TS / 2 + 4}" class="coord">${r}</text>`);
+  s += `<text x="${OX - 8}" y="${H - 6}" class="coord" style="text-anchor:end">hàng, cột</text>`;
   return s + `<g class="hl-layer"></g><g class="dyn"></g></svg>`;
 }
 
@@ -144,7 +162,7 @@ function buildBoard(container, P) {
   const robots = {};
   P.robots.forEach((r, i) => {
     const col = ROBOT_COLORS[i % ROBOT_COLORS.length];
-    const d = el("div", "robot", `<div class="body">${icon(robotIcon(col), 34)}</div><span class="name">${esc(r.replace("robot", "R"))}</span>`);
+    const d = el("div", "robot", `<div class="body">${icon(robotIcon(col), 38)}</div><span class="name">${esc(r.replace("robot", "R"))}</span>`);
     d.style.setProperty("--rc", col);
     root.appendChild(d); robots[r] = d;
   });
@@ -155,14 +173,13 @@ function buildBoard(container, P) {
 }
 
 const BOARDS = [];
-function fitBoard(B) {                      // co giãn bản đồ cho vừa khung, không phải cuộn ngang
-  const avail = B.container.clientWidth - 4;
-  const s = avail > 0 ? Math.min(1.3, avail / B.W) : 1;
-  B.root.style.transform = `scale(${s})`;
-  B.root.style.marginLeft = Math.max(0, (avail - B.W * s) / 2) + "px";
-  B.container.style.height = (B.H * s + 8) + "px";
+function fitBoard(B) {                      // phóng to bản đồ cho vừa cả chiều ngang và chiều dọc của khung
+  const cw = B.container.clientWidth - 24, ch = B.container.clientHeight - 24;
+  if (cw <= 0 || ch <= 0) return;
+  const s = Math.min(cw / B.W, ch / B.H, 2.2);
+  B.root.style.transform = `translate(${(B.container.clientWidth - B.W * s) / 2}px,${(B.container.clientHeight - B.H * s) / 2}px) scale(${s})`;
 }
-window.addEventListener("resize", () => BOARDS.forEach(b => b.root.isConnected && fitBoard(b)));
+new ResizeObserver(() => BOARDS.forEach(b => b.root.isConnected && fitBoard(b))).observe(document.querySelector("#board"));
 
 function renderBoard(B, facts, action, history) {
   const { P, OX } = B, S = readState(P, facts);
@@ -221,7 +238,7 @@ function renderBoard(B, facts, action, history) {
     const n = byCell[S.at[r]].length, k = byCell[S.at[r]].indexOf(r);
     const [x, y] = at(...p);
     const div = B.robots[r];
-    div.style.transform = `translate(${x + TS / 2 - 26 + (k - (n - 1) / 2) * 22}px,${y + TS / 2 - 30}px)`;
+    div.style.transform = `translate(${x + TS / 2 - 30 + (k - (n - 1) / 2) * 22}px,${y + TS / 2 - 30}px)`;
     div.querySelector(".lead")?.remove(); div.querySelector(".bubble")?.remove();
     if (S.lead[r]) div.insertAdjacentHTML("beforeend", `<div class="lead" title="đang dẫn ${S.lead[r]}">${icon("guest", 18)}</div>`);
     if (r === actor && !action.startsWith("di ")) div.insertAdjacentHTML("beforeend", `<div class="bubble">${ACT[action.split(" ")[0]].label}</div>`);
@@ -238,35 +255,38 @@ async function simLoadProblem() {
   SIM.B = buildBoard($("#board"), P);
   SIM.res = null; SIM.plan = []; SIM.states = [P.init]; SIM.cur = 0;
   const c = P.counts;
-  $("#pinfo").innerHTML = [["robot", c.robot, "robot"], ["guest", c.khach, "khách"], ["table", c.ban, "bàn"], ["dish", c.mon, "món"],
-    ["empty", c.ngan, "ngăn khay"], ["charger", P.battery_full, "mức pin"]]
-    .map(([ic, v, k]) => `<span class="ichip">${icon(ic, 22)}<b>${v ?? 0}</b> ${k}</span>`).join("");
+  SIM.summary = `${$("#sim-prob").value}: lưới ${P.grid.length}×${P.grid[0].length}, ${c.robot} robot, ${c.khach} khách, ${c.ban} bàn, ${c.mon} món, khay ${c.ngan / c.robot} ngăn/robot, pin ${P.battery_full}`;
   $("#sim-stats").innerHTML = "";
-  $("#plan-list").innerHTML = `<li class="muted">Bấm <b>Chạy planner</b> để tìm kế hoạch.</li>`;
+  $("#plan-list").innerHTML = `<li class="muted">Bấm Chạy planner để tìm kế hoạch.</li>`;
+  $("#timeline").innerHTML = `<div class="tl-empty">Chưa có kế hoạch</div>`;
   $("#dl-plan").disabled = true;
   simShow(0);
 }
 
 async function simRun() {
   const btn = $("#sim-run");
-  btn.disabled = true; btn.innerHTML = `<span class="spin"></span>Đang tìm kế hoạch…`;
+  btn.disabled = true;
+  const t0 = Date.now(), lim = +$("#sim-to").value;
+  const tick = () => { btn.innerHTML = `<span class="spin"></span>Đang tìm… ${Math.floor((Date.now() - t0) / 1000)}/${lim} s`; };
+  tick(); const timer = setInterval(tick, 500);
   stopPlay();
   try {
     const r = await api("/api/solve", { problem: $("#sim-prob").value, config: $("#sim-cfg").value, timeout: +$("#sim-to").value });
     SIM.res = r;
     const ok = r.status === "solved";
-    $("#sim-stats").innerHTML = `
-      <span class="st status-${r.status}">${ok ? (r.valid ? "✔ hợp lệ" : "✘ sai") : r.status}</span>
-      <span class="st"><b>${r.plan_length ?? "—"}</b> bước</span>
-      <span class="st"><b>${fmt(r.expanded)}</b> nút</span>
-      <span class="st"><b>${r.total_time ?? "—"}</b> s</span>`;
-    if (!ok) { toast("Không tìm được kế hoạch trong giới hạn. Thử GBFS + h_FF hoặc tăng thời gian."); btn.disabled = false; btn.innerHTML = "▶ Chạy planner"; return; }
+    const stat = (v, k, cls = "") => `<div class="st ${cls}"><b>${v}</b><span>${k}</span></div>`;
+    $("#sim-stats").innerHTML = ok
+      ? stat(r.valid ? "Hợp lệ" : "Sai", "kiểm chứng", r.valid ? "ok" : "bad") + stat(r.plan_length, "bước") + stat(fmt(r.expanded), "nút mở") + stat(Number(r.total_time).toLocaleString("vi-VN", { maximumFractionDigits: 2 }) + " s", "thời gian")
+      : stat(r.status === "timeout" ? "Hết giờ" : r.status, "kết quả", "bad") + stat(fmt(r.expanded), "nút mở");
+    if (!ok) { clearInterval(timer); toast("Không tìm được kế hoạch trong giới hạn thời gian. Thử thuật toán GBFS hoặc tăng giới hạn."); btn.disabled = false; btn.textContent = "Chạy planner"; return; }
     SIM.plan = r.plan; SIM.states = r.states;
-    $("#plan-list").innerHTML = SIM.plan.map((a, i) => `<li data-i="${i + 1}"><span class="n">${i + 1}</span>${icon(ACT[a.split(" ")[0]]?.icon ?? "corridor", 20)}<span>${esc(describe(a))}</span></li>`).join("");
+    const grp = a => ACT[a.split(" ")[0]]?.group ?? "move";
+    $("#plan-list").innerHTML = SIM.plan.map((a, i) => `<li data-i="${i + 1}"><span class="n">${i + 1}</span><span class="dot g-${grp(a)}"></span>${icon(ACT[a.split(" ")[0]]?.icon ?? "corridor", 20)}<span>${esc(describe(a))}</span></li>`).join("");
+    $("#timeline").innerHTML = SIM.plan.map((a, i) => `<div class="seg ${grp(a)}" data-i="${i + 1}" title="${i + 1}. ${esc(describe(a))}"></div>`).join("") + `<div class="tl-cursor"></div>`;
     $("#dl-plan").disabled = false;
     simShow(0);
   } catch (e) { toast("Lỗi: " + e.message); }
-  btn.disabled = false; btn.innerHTML = "▶ Chạy planner";
+  clearInterval(timer); btn.disabled = false; btn.textContent = "Chạy planner";
 }
 
 function simShow(i) {
@@ -275,15 +295,28 @@ function simShow(i) {
   const action = i ? SIM.plan[i - 1] : null;
   const facts = SIM.states[i];
   const S = renderBoard(SIM.B, facts, action, SIM.plan.slice(0, i));
-  $("#cap-step").textContent = `Bước ${i}/${n}`;
-  $("#cap-text").innerHTML = action ? `${icon(ACT[action.split(" ")[0]].icon, 22)} ${esc(describe(action))}` : "Trạng thái ban đầu";
-  const sl = $("#b-slider"); sl.max = n; sl.value = i;
+  $("#cap-step").textContent = i;
+  $("#cap-total").textContent = `/ ${n}`;
+  const A = action ? ACT[action.split(" ")[0]] : null;
+  $("#cap-act").className = "act " + (A ? A.group : "");
+  $("#cap-ic").innerHTML = icon(A ? A.icon : "robot", 34);
+  $("#cap-text").textContent = action ? describe(action) : "Trạng thái ban đầu";
+  $("#cap-sub").textContent = A ? `${GROUPS[A.group]}, hành động ${action.split(" ")[0]}` : (SIM.summary || "");
+  for (const sg of document.querySelectorAll("#timeline .seg")) {
+    const k = +sg.dataset.i; sg.classList.toggle("done", k <= i); sg.classList.toggle("cur", k === i);
+  }
+  const cur = $("#timeline .tl-cursor");
+  if (cur && n) cur.style.left = `calc(${(100 * i / n).toFixed(3)}% - 1px)`;
   for (const li of document.querySelectorAll("#plan-list li[data-i]")) {
     const k = +li.dataset.i;
     li.classList.toggle("done", k < i); li.classList.toggle("cur", k === i);
   }
   const curLi = document.querySelector("#plan-list li.cur");
-  if (curLi) curLi.scrollIntoView({ block: "nearest" });
+  if (curLi) {                                       // chỉ cuộn danh sách kế hoạch, không cuộn cả cột bên phải
+    const L = $("#plan-list"), top = curLi.offsetTop, bot = top + curLi.offsetHeight;
+    if (top < L.scrollTop) L.scrollTop = top - 4;
+    else if (bot > L.scrollTop + L.clientHeight) L.scrollTop = bot - L.clientHeight + 4;
+  }
   renderPanels(S);
 }
 
@@ -292,23 +325,40 @@ function renderPanels(S) {
   $("#robots").innerHTML = P.robots.map((r, i) => {
     const col = ROBOT_COLORS[i % ROBOT_COLORS.length];
     const pin = S.pin[r] ?? 0, pct = 100 * pin / P.battery_full;
-    const pc = pct > 40 ? "#37b24d" : pct > 15 ? "#f59f00" : "#e03131";
-    const slots = P.slots[r].map(n => S.tray[n] ? `<span class="slot" title="${S.tray[n]}">${icon("dish", 20)}${esc(S.tray[n].replace("mon-", ""))}</span>`
-      : S.dirtyTray.has(n) ? `<span class="slot">${icon("dirty", 20)}bát bẩn</span>` : `<span class="slot">${icon("empty", 20)}trống</span>`).join("");
-    return `<div class="rcard"><div class="h">${icon(robotIcon(col), 28)}<span style="color:${col}">${r}</span>
-      <span class="muted">ở <b>${cellName(S.at[r])}</b>${S.lead[r] ? ` · đang dẫn <b>${S.lead[r]}</b>` : ""}</span></div>
-      <div style="font-size:12px">${icon("charger", 14)} pin ${pin}/${P.battery_full}</div>
-      <div class="pbar"><div style="width:${pct}%;background:${pc}"></div></div>Khay: ${slots}</div>`;
+    const pc = pct > 40 ? "var(--ok)" : pct > 15 ? "var(--warn)" : "var(--bad)";
+    const slots = P.slots[r].map(n => S.tray[n]
+      ? `<div class="slot food" title="${esc(S.tray[n])}">${icon(P.dish_place[S.tray[n]] === "quay-bar" ? "bar" : "dish", 26)}${esc(cellName(S.tray[n]))}</div>`
+      : S.dirtyTray.has(n) ? `<div class="slot dirty">${icon("dirty", 26)}bát bẩn</div>` : `<div class="slot">${icon("empty", 26)}trống</div>`).join("");
+    const status = S.lead[r] ? `<span class="chip lead">${icon("guest", 16)}đang dẫn ${esc(cellName(S.lead[r]))}</span>` : `<span class="chip">rảnh tay</span>`;
+    return `<div class="rcard" style="--rc:${col}">
+      <div class="av">${icon(robotIcon(col), 36)}</div>
+      <div class="who"><b>${esc(r)}</b><span>${esc(cellName(S.at[r]))}</span>${status}</div>
+      <div class="battery" title="Pin ${pin}/${P.battery_full}"><div class="cell"><div class="fill" style="width:${pct}%;background:${pc}"></div></div><b>${pin}/${P.battery_full}</b></div>
+      <div class="tray">${slots}</div></div>`;
   }).join("");
-  const goals = P.goal.map(g => [g, S.has.has(g)]);
-  const done = goals.filter(g => g[1]).length;
-  $("#goal-count").textContent = `${done}/${goals.length}`;
+
+  const goals = P.goal.map(g => S.has.has(g));
+  const done = goals.filter(Boolean).length;
+  $("#goal-count").textContent = `${done}/${goals.length} mục tiêu`;
   $("#goal-bar").style.width = (100 * done / goals.length) + "%";
-  const gname = { "da-phuc-vu": "đã phục vụ", "ban-sach": "bàn sạch", "ngan-trong": "ngăn trống" };
-  $("#goals").innerHTML = goals.map(([g, ok]) => { const [n, a] = g.split(" "); return `<div class="goal"><span class="${ok ? "ok" : "no"}">${ok ? "✔" : "○"}</span>${esc(a)} — ${gname[n] ?? n}</div>`; }).join("");
-  const lab = { new: "⬜ chưa gọi", ordered: "👨‍🍳 đã gọi, chờ lấy", tray: "🍲 đang trên khay", served: "✅ đã phục vụ" };
-  $("#orders").innerHTML = `<tr><th>Món</th><th>Khách</th><th>Lấy ở</th><th>Trạng thái</th></tr>` +
-    Object.keys(P.dish_owner).sort().map(m => `<tr><td>${esc(m)}</td><td>${P.dish_owner[m]}</td><td>${P.dish_place[m] === "quay-bar" ? "Quầy bar" : "Bếp"}</td><td>${lab[S.dish[m]]}</td></tr>`).join("");
+
+  const TST = { free: ["bàn trống, sạch", RING.free], guest: ["có khách", RING.guest], dirty: ["còn bát bẩn", RING.dirty], wipe: ["đã dọn, chưa lau", RING.wipe], "?": ["?", RING["?"]] };
+  $("#tables").innerHTML = Object.keys(P.tables).sort((a, b) => a.localeCompare(b, "vi", { numeric: true })).map(b => {
+    const [lab, c] = TST[S.table[b]];
+    return `<span class="tchip"><i style="border-color:${c}"></i>${b.replace("ban", "Bàn ")}: ${lab}</span>`;
+  }).join("");
+
+  const ST = { new: ["chưa gọi", "dish"], ordered: ["đã gọi", "kitchen"], tray: ["trên khay", "empty"], served: ["đã phục vụ", "dish"] };
+  const byGuest = {};
+  for (const m of Object.keys(P.dish_owner).sort()) (byGuest[P.dish_owner[m]] ??= []).push(m);
+  $("#orders").innerHTML = Object.keys(byGuest).sort((a, b) => a.localeCompare(b, "vi", { numeric: true })).map(k => {
+    const where = S.seated && Object.entries(S.seated).find(([, g]) => g === k);
+    const ds = byGuest[k].map(m => {
+      const st = S.dish[m], bar = P.dish_place[m] === "quay-bar";
+      return `<span class="dish ${st}" title="${esc(m)}: ${ST[st][0]}, lấy ở ${bar ? "quầy bar" : "bếp"}">${icon(bar ? "bar" : "dish", 18)}${ST[st][0]}</span>`;
+    }).join("");
+    return `<div class="guest"><span class="g">${icon("guest", 18)}${esc(k.replace("khach", "Khách "))}</span><div class="dishes">${ds}</div></div>`;
+  }).join("");
 }
 
 function startPlay() {
@@ -316,10 +366,10 @@ function startPlay() {
   if (SIM.cur >= SIM.plan.length) simShow(0);
   const ms = +$("#b-speed").value;
   document.documentElement.style.setProperty("--move", Math.min(0.6, ms / 1600) + "s");
-  $("#b-play").textContent = "❚❚";
+  $("#b-play").innerHTML = IC.pause; $("#b-play").setAttribute("aria-label", "Dừng");
   SIM.timer = setInterval(() => { if (SIM.cur >= SIM.plan.length) stopPlay(); else simShow(SIM.cur + 1); }, ms);
 }
-function stopPlay() { clearInterval(SIM.timer); SIM.timer = null; $("#b-play").textContent = "▶"; }
+function stopPlay() { clearInterval(SIM.timer); SIM.timer = null; $("#b-play").innerHTML = IC.play; $("#b-play").setAttribute("aria-label", "Phát"); }
 const togglePlay = () => SIM.timer ? stopPlay() : startPlay();
 
 /* ------------------------------------------------------------------ khởi động */
@@ -334,13 +384,27 @@ async function init() {
   $("#sim-prob").onchange = simLoadProblem;
   $("#sim-run").onclick = simRun;
   $("#sim-to").oninput = e => $("#sim-to-v").textContent = e.target.value;
+  // màn hình thấp: gộp Tiến độ và Kế hoạch thành hai thẻ để không phải cuộn
+  const mq = matchMedia("(max-height:800px) and (min-width:1151px)");
+  const setTab = k => {
+    for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", b.dataset.tab === k);
+    $("#pn-prog").classList.toggle("hide", k !== "prog"); $("#pn-plan").classList.toggle("hide", k !== "plan");
+    if (k === "plan") simShow(SIM.cur);
+  };
+  for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => setTab(b.dataset.tab);
+  const applyMq = () => document.body.classList.toggle("compact", mq.matches);
+  mq.addEventListener("change", applyMq); applyMq(); setTab("prog");
+  for (const k of ["first", "prev", "play", "next", "last"]) $("#b-" + k).innerHTML = IC[k];
   $("#b-first").onclick = () => { stopPlay(); simShow(0); };
   $("#b-prev").onclick = () => { stopPlay(); simShow(SIM.cur - 1); };
   $("#b-next").onclick = () => { stopPlay(); simShow(SIM.cur + 1); };
   $("#b-last").onclick = () => { stopPlay(); simShow(SIM.plan.length); };
   $("#b-play").onclick = togglePlay;
   $("#b-speed").onchange = () => { if (SIM.timer) { stopPlay(); startPlay(); } };
-  $("#b-slider").oninput = e => { stopPlay(); simShow(+e.target.value); };
+  const tl = $("#timeline");
+  const seek = e => { if (!SIM.plan.length) return; const r = tl.getBoundingClientRect(); stopPlay(); simShow(Math.round(SIM.plan.length * Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)))); };
+  tl.onpointerdown = e => { seek(e); tl.setPointerCapture(e.pointerId); tl.onpointermove = seek; };
+  tl.onpointerup = () => { tl.onpointermove = null; };
   $("#plan-list").onclick = e => { const li = e.target.closest("li[data-i]"); if (li) { stopPlay(); simShow(+li.dataset.i); } };
   $("#dl-plan").onclick = () => {
     const blob = new Blob([SIM.plan.map(a => `(${a})`).join("\n") + "\n"], { type: "text/plain" });

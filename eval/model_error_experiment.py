@@ -11,7 +11,7 @@ kế hoạch bằng domain GỐC (đóng vai "thế giới thật"). Mục tiêu
   M4 quên hiệu ứng thêm  : take_image không còn (have_image ?r ?o ?m)    -> planner báo VÔ NGHIỆM trên bài IPC (luôn có nghiệm)
 
 Với domain nhà hàng tự thiết kế (--bench nhahang):
-  N1 quên hiệu ứng xoá  : lay-mon không xoá (ngan-trong ?n)        -> một ngăn chở nhiều món, kế hoạch ngắn bất thường
+  N1 quên hiệu ứng xoá  : lay-do-an/lay-do-uong không xoá (ngan-trong ?n)        -> một ngăn chở nhiều món, kế hoạch ngắn bất thường
   N2 thiếu tiền điều kiện: xep-ban bỏ (ban-sach ?b)                -> có thể xếp khách vào bàn bẩn
   N3 thiếu predicate     : nhan-order không dùng chua-goi           -> lỗi thật gặp khi thiết kế: order lại cùng một món
   N4 quên hiệu ứng thêm  : lau-ban không tạo (ban-sach ?b)          -> vô nghiệm khi có bàn bẩn
@@ -47,7 +47,7 @@ PROBLEMS = ["e03", "e06", "e09", "data/rovers_easy_p02"]   # p02: chỉ 2/4 đi�
 
 NH_DOMAIN = ROOT / "nhahang" / "domain.pddl"
 NH_MUTATIONS = {
-    "N1 quên hiệu ứng xoá (lay-mon không chiếm ngăn)":
+    "N1 quên hiệu ứng xoá (lay-do-an, lay-do-uong không chiếm ngăn)":
         ("(and (mon-tren ?m ?n) (not (ngan-trong ?n)) (not (da-goi ?m)))", "(and (mon-tren ?m ?n) (not (da-goi ?m)))"),
     "N2 thiếu tiền điều kiện (xep-ban bỏ ban-sach)":
         ("(ban-trong ?b) (ban-sach ?b))", "(ban-trong ?b))"),

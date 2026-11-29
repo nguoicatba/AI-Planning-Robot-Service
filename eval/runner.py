@@ -2,7 +2,7 @@
 
 Ví dụ:
   python eval/runner.py                                   # mọi planner tự cài, timeout 300s
-  python eval/runner.py --planners astar_hff gbfs_domain --problems e03 e06
+  python eval/runner.py --planners astar_domain gbfs_domain --problems e03 e06
   python eval/runner.py --timeout 60 --reps 3
 
 Fast Downward (baseline) — một trong ba cách:
@@ -32,17 +32,11 @@ from planner.pddl_parser import parse_domain, parse_problem  # noqa: E402
 from planner.plan import solve  # noqa: E402
 from planner.validate import validate_plan  # noqa: E402
 
-# tên -> (search, heuristic, weight)
+# tên -> (thuật toán, heuristic). Ba thuật toán tự cài đặt; heuristic riêng miền cho A* và GBFS.
 OWN_PLANNERS = {
-    "bfs":          ("bfs", None, 1.0),
-    "astar_blind":  ("astar", "blind", 1.0),
-    "astar_hmax":   ("astar", "hmax", 1.0),    # tối ưu (h_max admissible)
-    "astar_hadd":   ("astar", "hadd", 1.0),
-    "astar_hff":    ("astar", "hff", 1.0),
-    "wastar_hff":   ("wastar", "hff", 2.0),
-    "gbfs_hff":     ("gbfs", "hff", 1.0),
-    "gbfs_domain":  ("gbfs", "domain", 1.0),
-    "astar_domain": ("astar", "domain", 1.0),
+    "bfs":          ("bfs", None),        # tối ưu, không heuristic (mốc gốc)
+    "astar_domain": ("astar", "domain"),  # tối ưu, heuristic riêng chấp nhận được
+    "gbfs_domain":  ("gbfs", "domain"),   # nhanh, không bảo đảm tối ưu
 }
 FD_PLANNERS = {
     "fd_lama":  ["--alias", "lama-first"],
@@ -54,17 +48,17 @@ FIELDS = ["planner", "problem", "rep", "status", "plan_length", "expanded", "gen
 
 
 # ------------------------------------------------------------ own planners
-def _worker(q, domain, problem, search, h, w, timeout):
+def _worker(q, domain, problem, search, h, timeout):
     try:
-        q.put(solve(domain, problem, search, h or "hff", w, timeout))
+        q.put(solve(domain, problem, search, h or "domain", timeout))
     except Exception as e:  # noqa: BLE001
         q.put({"status": "error", "note": repr(e)})
 
 
 def run_own(name, domain, problem, timeout):
-    search, h, w = OWN_PLANNERS[name]
+    search, h = OWN_PLANNERS[name]
     q = mp.Queue()
-    p = mp.Process(target=_worker, args=(q, domain, problem, search, h, w, timeout))
+    p = mp.Process(target=_worker, args=(q, domain, problem, search, h, timeout))
     t0 = time.perf_counter()
     p.start()
     p.join(timeout + 5)              # cứng: giết process nếu vượt timeout
